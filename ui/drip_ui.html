@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Doosan Drip Bar - Robot Brewing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+        :root {
+            --bg: #f4eee8;
+            --card-bg: #ffffff;
+            --accent: #b98046;
+            --accent-dark: #8a5a2a;
+            --text-main: #2f2a25;
+            --text-muted: #8b8680;
+            --radius-lg: 22px;
+            --radius-md: 14px;
+            --shadow-soft: 0 22px 60px rgba(0, 0, 0, 0.18);
+            --shadow-light: 0 6px 24px rgba(0, 0, 0, 0.10);
+            --transition-fast: 0.18s ease-out;
+            --transition-slow: 0.28s ease-out;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+                "Noto Sans KR", sans-serif;
+            background: radial-gradient(circle at top, #f9f2e9 0%, #f1e6d9 45%, #e8ddcf 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 4:3 프레임 */
+        .app-frame {
+            position: relative;
+            width: 100%;
+            max-width: 860px;
+            aspect-ratio: 5 / 4;
+            max-height: 980px;
+            background: radial-gradient(circle at top, #f9f2e9 0%, #f1e6d9 45%, #e8ddcf 100%);
+            box-shadow: 0 26px 70px rgba(0, 0, 0, 0.2);
+            border-radius: 28px;
+            padding: 18px 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .app-frame {
+                border-radius: 0;
+                box-shadow: none;
+                padding: 14px 10px 18px;
+                aspect-ratio: auto;
+            }
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex: 0 0 auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 20%, #f7f0e6, #b98046);
+            box-shadow: var(--shadow-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #fff;
+        }
+
+        .brand-text-main {
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .brand-text-sub {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--text-muted);
+        }
+
+        .header-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .tag-robot {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(185, 128, 70, 0.08);
+            color: var(--accent-dark);
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 4px rgba(185, 128, 70, 0.2);
+        }
+
+        .screen {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            transition: opacity var(--transition-slow), transform var(--transition-slow);
+        }
+
+        .screen--hidden {
+            display: none;
+        }
+
+        /* 레시피 선택 화면 */
+
+        .panel {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            padding: 25px 16px 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            height: 100%;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .panel-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .recipes {
+            margin-top: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .recipe-card {
+            position: relative;
+            background: linear-gradient(145deg, #fff, #f5e7d5);
+            border-radius: var(--radius-md);
+            padding: 12px 12px 12px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid rgba(185, 128, 70, 0.18);
+            cursor: pointer;
+            display: grid;
+            grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.4fr);
+            column-gap: 12px;
+            row-gap: 6px;
+            align-items: flex-start;
+            min-height: 120px;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+                border-color var(--transition-fast), background var(--transition-fast);
+            touch-action: manipulation;
+        }
+
+        @media (max-width: 640px) {
+            .recipe-card {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+            background: linear-gradient(135deg, #fff, #f0e0cf);
+        }
+
+        .recipe-badge {
+            grid-column: 1 / -1;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--accent-dark);
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 999px;
+            padding: 3px 9px;
+        }
+
+        .recipe-title {
+            font-weight: 600;
+            font-size: 15px;
+            margin-top: 2px;
+        }
+
+        .recipe-notes {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-top: 3px;
+        }
+
+        .recipe-meta {
+            font-size: 11px;
+            color: var(--accent-dark);
+            margin-top: 4px;
+        }
+
+        .recipe-time-pill {
+            display: inline-block;
+            margin-top: 2px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(185, 128, 70, 0.3);
+            font-weight: 500;
+            font-size: 11px;
+        }
+
+        .recipe-profile {
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 2px;
+        }
+
+        .profile-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .profile-label {
+            min-width: 44px;
+            color: var(--text-main);
+        }
+
+        .profile-bar {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            justify-content: flex-end;
+        }
+
+        .profile-dots {
+            display: inline-flex;
+            gap: 3px;
+        }
+
+        .profile-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.08);
+        }
+
+        .profile-dot.filled {
+            background: linear-gradient(135deg, #d6a96d, #b98046);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
+        }
+
+        .profile-value {
+            min-width: 32px;
+            text-align: right;
+            color: var(--accent-dark);
+        }
+
+        .hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: right;
+            margin-top: 4px;
+            flex: 0 0 auto;
+        }
+
+        /* 브루잉 상태 화면 */
+
+        .status-panel {
+            background: #1f1914;
+            color: #fefaf4;
+            border-radius: var(--radius-lg);
+            padding: 16px 16px 14px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .status-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at top left, rgba(255, 255, 255, 0.12), transparent 55%),
+                radial-gradient(circle at bottom right, rgba(185, 128, 70, 0.35), transparent 60%);
+            opacity: 0.9;
+            pointer-events: none;
+        }
+
+        .status-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 0 0 auto;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .status-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6fd36f;
+            box-shadow: 0 0 0 4px rgba(111, 211, 111, 0.22);
+        }
+
+        .status-dot.error {
+            background: #ff7b72;
+            box-shadow: 0 0 0 4px rgba(255, 123, 114, 0.28);
+        }
+
+        .status-body-main {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .status-message {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .status-submessage {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .status-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .status-recipe-label {
+            font-weight: 500;
+        }
+
+        .status-timer {
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1;
+        }
+
+        .progress-track {
+            margin-top: 4px;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #f8e0b0, #f6c27c, #f0a458);
+            transition: width 0.25s ease-out;
+        }
+
+        .status-footer {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 4px;
+        }
+
+        .status-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ghost-button {
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(0, 0, 0, 0.25);
+            color: #fff;
+            font-size: 11px;
+            padding: 4px 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: background var(--transition-fast), transform var(--transition-fast),
+                box-shadow var(--transition-fast);
+        }
+
+        .ghost-button:hover {
+            background: rgba(0, 0, 0, 0.45);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        .ghost-button:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        /* 커피 붓는 애니메이션 영역 */
+
+        .pour-wrapper {
+            margin-top: 4px;
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pour-title {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .coffee-machine {
+            position: relative;
+            width: 95%;
+            max-width: 440px;
+            height: 150px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 14px;
+        }
+
+        .spout {
+            position: relative;
+            width: 72%;
+            max-width: 280px;
+            height: 24px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #f8f4ef, #d8cec0);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spout-neck {
+            position: absolute;
+            right: 12%;
+            width: 52px;
+            height: 11px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #f8f4ef, #c9c0b3);
+            transform: translateY(16px);
+        }
+
+        .coffee-stream {
+            position: absolute;
+            top: 36px;
+            right: 16%;
+            width: 10px;
+            height: 0;
+            border-radius: 999px;
+            background: linear-gradient(to bottom, #c07832, #7a4a22);
+            opacity: 0;
+            transform-origin: top center;
+            animation: coffee-stream 0.7s infinite ease-in-out;
+            animation-play-state: paused;
+        }
+
+        .cup {
+            position: absolute;
+            bottom: 12px;
+            right: 10%;
+            width: 74px;
+            height: 74px;
+            border-radius: 0 0 18px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            background: rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6);
+        }
+
+        .cup-inner {
+            position: absolute;
+            inset: 4px;
+            border-radius: 0 0 14px 14px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.55);
+        }
+
+        .cup-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 12%;
+            background: linear-gradient(180deg, #c47a34, #743e1e);
+            box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.4);
+            animation: cup-fill 4s infinite alternate ease-in-out;
+            animation-play-state: paused;
+        }
+
+        .cup-highlight {
+            position: absolute;
+            left: 7px;
+            top: 11px;
+            width: 8px;
+            height: 32px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), transparent);
+            opacity: 0.85;
+            border-radius: 999px;
+        }
+
+        .cup-handle {
+            position: absolute;
+            right: -18px;
+            top: 20px;
+            width: 22px;
+            height: 34px;
+            border-radius: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.85);
+            border-left: none;
+        }
+
+        .status-panel.is-brewing .coffee-stream,
+        .status-panel.is-brewing .cup-fill {
+            animation-play-state: running;
+        }
+
+        @keyframes coffee-stream {
+            0% {
+                height: 0;
+                opacity: 0;
+                transform: scaleY(0.3);
+            }
+
+            20% {
+                height: 48px;
+                opacity: 1;
+                transform: scaleY(1);
+            }
+
+            80% {
+                height: 48px;
+                opacity: 1;
+                transform: scaleY(1);
+            }
+
+            100% {
+                height: 0;
+                opacity: 0;
+                transform: scaleY(0.3);
+            }
+        }
+
+        @keyframes cup-fill {
+            0% {
+                height: 20%;
+            }
+
+            50% {
+                height: 48%;
+            }
+
+            100% {
+                height: 70%;
+            }
+        }
+
+        /* 중앙 팝업 */
+
+        .popup-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--transition-slow);
+            z-index: 50;
+        }
+
+        .popup-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .popup-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 18px 20px 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+            max-width: 320px;
+            width: 80%;
+            text-align: center;
+        }
+
+        .popup-title {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #2f2a25;
+        }
+
+        .popup-text {
+            font-size: 13px;
+            color: #5c554e;
+            margin-bottom: 10px;
+        }
+
+        .popup-sub {
+            font-size: 11px;
+            color: #9a9188;
+            margin-bottom: 12px;
+        }
+
+        .popup-button {
+            border: none;
+            border-radius: 999px;
+            padding: 7px 18px;
+            background: linear-gradient(135deg, #b98046, #8a5a2a);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+        }
+
+        .popup-button:active {
+            transform: translateY(1px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-frame">
+        <!-- 중앙 팝업 -->
+        <div class="popup-overlay" id="popup-overlay">
+            <div class="popup-card">
+                <div class="popup-title">제조 완료!</div>
+                <div class="popup-text">음료가 준비되었습니다. 컵을 안전하게 가져가 주세요 ☕️</div>
+                <div class="popup-sub">잠시 후 자동으로 레시피 선택 화면으로 돌아갑니다.</div>
+                <button class="popup-button" id="popup-ok-btn" type="button">
+                    확인하고 레시피 선택 화면으로 이동
+                </button>
+            </div>
+        </div>
+
+        <!-- 헤더 -->
+        <header class="header">
+            <div class="brand">
+                <div class="brand-logo">☕</div>
+                <div>
+                    <div class="brand-text-main">DOOSAN DRIP BAR</div>
+                    <div class="brand-text-sub">M0609 ROBOTIC POUR-OVER</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="tag-robot">
+                    <span class="dot"></span>
+                    ROBOT BARISTA READY
+                </span>
+                <span>레시피를 선택하면 드립이 시작됩니다.</span>
+            </div>
+        </header>
+
+        <!-- 화면 1: 레시피 선택 -->
+        <main id="screen-selection" class="screen">
+            <section class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">드립 레시피 선택</div>
+                    <div class="panel-subtitle">바디감 · 산미 · 단맛 프로파일을 확인해 주세요.</div>
+                </div>
+
+                <div class="recipes">
+                    <!-- 레시피 1: 산미 강조 -->
+                    <article class="recipe-card" data-recipe-id="bright_acidity">
+                        <div class="recipe-badge">
+                            LIGHT ROAST · ACIDITY
+                        </div>
+
+                        <div>
+                            <div class="recipe-title">산미 강조</div>
+                            <div class="recipe-notes">
+                                레몬, 베리 계열의 밝은 산미를 강조한 레시피입니다.
+                                3단계 퍼-오버로 클린하고 가벼운 바디감을 제공합니다.
+                            </div>
+                            <div class="recipe-meta">
+                                1차 40초 · 2차 35초 · 3차 30초<br />
+                                <span class="recipe-time-pill">총 1분 45초</span>
+                            </div>
+                        </div>
+
+                        <div class="recipe-profile">
+                            <div class="profile-row">
+                                <span class="profile-label">바디감</span>
+                                <div class="profile-bar">
+                                    <div class="profile-dots">
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot"></span>
+                                        <span class="profile-dot"></span>
+                                        <span class="profile-dot"></span>
+                                    </div>
+                                    <span class="profile-value">2/5</span>
+                                </div>
+                            </div>
+                            <div class="profile-row">
+                                <span class="profile-label">산&nbsp;&nbsp;&nbsp;미</span>
+                                <div class="profile-bar">
+                                    <div class="profile-dots">
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot"></span>
+                                    </div>
+                                    <span class="profile-value">4/5</span>
+                                </div>
+                            </div>
+                            <div class="profile-row">
+                                <span class="profile-label">단&nbsp;&nbsp;&nbsp;맛</span>
+                                <div class="profile-bar">
+                                    <div class="profile-dots">
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot"></span>
+                                        <span class="profile-dot"></span>
+                                    </div>
+                                    <span class="profile-value">3/5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 레시피 2: 밸런스 -->
+                    <article class="recipe-card" data-recipe-id="balanced">
+                        <div class="recipe-badge">
+                            MEDIUM ROAST · BALANCE
+                        </div>
+
+                        <div>
+                            <div class="recipe-title">밸런스</div>
+                            <div class="recipe-notes">
+                                산미, 단맛, 바디감을 균형 있게 추출하는 레시피입니다.
+                                대부분의 원두에서 안정적인 결과를 제공합니다.
+                            </div>
+                            <div class="recipe-meta">
+                                1차 45초 · 2차 40초 · 3차 40초<br />
+                                <span class="recipe-time-pill">총 2분 05초</span>
+                            </div>
+                        </div>
+
+                        <div class="recipe-profile">
+                            <div class="profile-row">
+                                <span class="profile-label">바디감</span>
+                                <div class="profile-bar">
+                                    <div class="profile-dots">
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot"></span>
+                                        <span class="profile-dot"></span>
+                                    </div>
+                                    <span class="profile-value">3/5</span>
+                                </div>
+                            </div>
+                            <div class="profile-row">
+                                <span class="profile-label">산&nbsp;&nbsp;&nbsp;미</span>
+                                <div class="profile-bar">
+                                    <div class="profile-dots">
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot"></span>
+                                        <span class="profile-dot"></span>
+                                    </div>
+                                    <span class="profile-value">3/5</span>
+                                </div>
+                            </div>
+                            <div class="profile-row">
+                                <span class="profile-label">단&nbsp;&nbsp;&nbsp;맛</span>
+                                <div class="profile-bar">
+                                    <div class="profile-dots">
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot"></span>
+                                    </div>
+                                    <span class="profile-value">4/5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 레시피 3: 바디감 강조 -->
+                    <article class="recipe-card" data-recipe-id="rich_body">
+                        <div class="recipe-badge">
+                            DARKER ROAST · BODY
+                        </div>
+
+                        <div>
+                            <div class="recipe-title">바디감 강조</div>
+                            <div class="recipe-notes">
+                                초콜릿, 넛티 계열의 묵직한 바디감을 살리는 레시피입니다.
+                                느린 추출과 좁은 써클링으로 깊은 농도를 구현합니다.
+                            </div>
+                            <div class="recipe-meta">
+                                1차 50초 · 2차 45초 · 3차 45초<br />
+                                <span class="recipe-time-pill">총 2분 20초</span>
+                            </div>
+                        </div>
+
+                        <div class="recipe-profile">
+                            <div class="profile-row">
+                                <span class="profile-label">바디감</span>
+                                <div class="profile-bar">
+                                    <div class="profile-dots">
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot"></span>
+                                    </div>
+                                    <span class="profile-value">4/5</span>
+                                </div>
+                            </div>
+                            <div class="profile-row">
+                                <span class="profile-label">산&nbsp;&nbsp;&nbsp;미</span>
+                                <div class="profile-bar">
+                                    <div class="profile-dots">
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot"></span>
+                                        <span class="profile-dot"></span>
+                                        <span class="profile-dot"></span>
+                                    </div>
+                                    <span class="profile-value">2/5</span>
+                                </div>
+                            </div>
+                            <div class="profile-row">
+                                <span class="profile-label">단&nbsp;&nbsp;&nbsp;맛</span>
+                                <div class="profile-bar">
+                                    <div class="profile-dots">
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot filled"></span>
+                                        <span class="profile-dot"></span>
+                                        <span class="profile-dot"></span>
+                                    </div>
+                                    <span class="profile-value">3/5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="hint">
+                    ※ 레시피를 선택하면 브루잉 상태 화면으로 이동합니다.
+                </div>
+            </section>
+        </main>
+
+        <!-- 화면 2: 브루잉 상태 -->
+        <main id="screen-brewing" class="screen screen--hidden" aria-live="polite">
+            <section class="status-panel" id="status-panel">
+                <div class="status-inner">
+                    <div class="status-header">
+                        <div class="status-title">브루잉 상태</div>
+                        <div class="status-pill">
+                            <span class="status-dot" id="status-dot"></span>
+                            <span id="status-label">대기 중</span>
+                        </div>
+                    </div>
+
+                    <div class="status-body-main">
+                        <div class="status-message" id="status-message">
+                            레시피를 선택하면 제조가 시작됩니다.
+                        </div>
+                        <div class="status-submessage" id="status-submessage">
+                            컵을 지정 위치에 두신 뒤, 원하는 레시피를 선택해 주세요.
+                        </div>
+
+                        <div class="status-meta-row">
+                            <div>
+                                <span class="status-recipe-label">선택된 레시피:</span>
+                                <span id="status-recipe-name">없음</span>
+                            </div>
+                            <div class="status-timer">
+                                남은 시간: <span id="status-remaining">--:--</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-track" aria-hidden="true">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="status-footer">
+                        <div>※ 현재 화면은 로봇 연동 전 UI 시뮬레이션 모드입니다.</div>
+                        <div class="status-actions">
+                            <button class="ghost-button" id="btn-reset" type="button">
+                                초기화
+                            </button>
+                            <button class="ghost-button" id="btn-sim-error" type="button">
+                                에러 시뮬레이션
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 커피 붓는 애니메이션 -->
+                <div class="pour-wrapper">
+                    <div class="pour-title">로봇이 설정된 드립 레시피대로 커피를 추출하고 있습니다.</div>
+                    <div class="coffee-machine">
+                        <div class="spout">
+                            <span style="font-size:11px; color:#6f5c3c;">DOOSAN M0609</span>
+                            <div class="spout-neck"></div>
+                        </div>
+                        <div class="coffee-stream"></div>
+                        <div class="cup">
+                            <div class="cup-inner">
+                                <div class="cup-fill"></div>
+                                <div class="cup-highlight"></div>
+                            </div>
+                            <div class="cup-handle"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // --- 레시피 정의 (초 단위 총 시간) ---
+        const recipes = {
+            bright_acidity: {
+                id: "bright_acidity",
+                displayName: "산미 강조",
+                totalSeconds: 105, // 1:45
+            },
+            balanced: {
+                id: "balanced",
+                displayName: "밸런스",
+                totalSeconds: 125, // 2:05
+            },
+            rich_body: {
+                id: "rich_body",
+                displayName: "바디감 강조",
+                totalSeconds: 140, // 2:20
+            },
+        };
+
+        const STATE = {
+            IDLE: "IDLE",
+            BREWING: "BREWING",
+            DONE: "DONE",
+            ERROR: "ERROR",
+        };
+
+        const VIEW = {
+            SELECTION: "SELECTION",
+            BREWING: "BREWING",
+        };
+
+        let currentState = STATE.IDLE;
+        let currentView = VIEW.SELECTION;
+        let currentRecipe = null;
+        let brewTimerId = null;
+        let autoResetTimeoutId = null;
+        let brewElapsed = 0;
+        let brewTotal = 0;
+
+        // DOM
+        const recipeCards = document.querySelectorAll(".recipe-card");
+        const screenSelection = document.getElementById("screen-selection");
+        const screenBrewing = document.getElementById("screen-brewing");
+
+        const statusPanel = document.getElementById("status-panel");
+        const statusDot = document.getElementById("status-dot");
+        const statusLabel = document.getElementById("status-label");
+        const statusMessage = document.getElementById("status-message");
+        const statusSubmessage = document.getElementById("status-submessage");
+        const statusRecipeName = document.getElementById("status-recipe-name");
+        const statusRemaining = document.getElementById("status-remaining");
+        const progressFill = document.getElementById("progress-fill");
+        const btnReset = document.getElementById("btn-reset");
+        const btnSimError = document.getElementById("btn-sim-error");
+
+        const popupOverlay = document.getElementById("popup-overlay");
+        const popupOkBtn = document.getElementById("popup-ok-btn");
+
+        function formatSeconds(totalSec) {
+            if (totalSec == null || isNaN(totalSec)) return "--:--";
+            const m = Math.floor(totalSec / 60);
+            const s = totalSec % 60;
+            const mm = String(m).padStart(1, "0");
+            const ss = String(s).padStart(2, "0");
+            return `${mm}:${ss}`;
+        }
+
+        function showSelectionView() {
+            currentView = VIEW.SELECTION;
+            screenSelection.classList.remove("screen--hidden");
+            screenBrewing.classList.add("screen--hidden");
+        }
+
+        function showBrewingView() {
+            currentView = VIEW.BREWING;
+            screenSelection.classList.add("screen--hidden");
+            screenBrewing.classList.remove("screen--hidden");
+        }
+
+        function showDonePopup() {
+            popupOverlay.classList.add("show");
+        }
+
+        function hidePopup() {
+            popupOverlay.classList.remove("show");
+        }
+
+        function updateUI() {
+            // 브루잉 애니메이션 상태
+            if (currentState === STATE.BREWING) {
+                statusPanel.classList.add("is-brewing");
+            } else {
+                statusPanel.classList.remove("is-brewing");
+            }
+
+            statusRecipeName.textContent = currentRecipe
+                ? recipes[currentRecipe].displayName
+                : "없음";
+
+            switch (currentState) {
+                case STATE.IDLE:
+                    statusDot.classList.remove("error");
+                    statusLabel.textContent = "대기 중";
+                    statusMessage.textContent = "레시피를 선택하면 제조가 시작됩니다.";
+                    statusSubmessage.textContent =
+                        "컵을 지정 위치에 두신 뒤, 원하는 레시피를 선택해 주세요.";
+                    statusRemaining.textContent = "--:--";
+                    progressFill.style.width = "0%";
+                    break;
+
+                case STATE.BREWING: {
+                    statusDot.classList.remove("error");
+                    statusLabel.textContent = "제조 중";
+                    statusMessage.textContent = "제조 중입니다. 잠시만 기다려 주세요.";
+                    statusSubmessage.textContent =
+                        "로봇이 정해진 레시피대로 드립을 수행 중입니다.";
+                    const remaining = Math.max(brewTotal - brewElapsed, 0);
+                    statusRemaining.textContent = formatSeconds(remaining);
+                    const progress = brewTotal > 0 ? (brewElapsed / brewTotal) * 100 : 0;
+                    progressFill.style.width = `${Math.min(progress, 100)}%`;
+                    break;
+                }
+
+                case STATE.DONE:
+                    statusDot.classList.remove("error");
+                    statusLabel.textContent = "제조 완료";
+                    statusMessage.textContent = "제조 완료! 음료를 가져가 주세요 ☕️";
+                    statusSubmessage.textContent =
+                        "컵을 안전하게 꺼내신 후, 다음 레시피를 선택하실 수 있습니다.";
+                    statusRemaining.textContent = "00:00";
+                    progressFill.style.width = "100%";
+                    break;
+
+                case STATE.ERROR:
+                    statusDot.classList.add("error");
+                    statusLabel.textContent = "에러";
+                    statusMessage.textContent = "에러: 기기를 확인해주세요.";
+                    statusSubmessage.textContent =
+                        "로봇 혹은 기기 상태를 점검한 뒤, 문제가 해결되면 [초기화]를 눌러 주세요.";
+                    break;
+            }
+
+            recipeCards.forEach((card) => {
+                const id = card.getAttribute("data-recipe-id");
+                if (id === currentRecipe && currentState !== STATE.IDLE) {
+                    card.classList.add("selected");
+                } else {
+                    card.classList.remove("selected");
+                }
+            });
+        }
+
+        function startBrewing(recipeId) {
+            if (!recipes[recipeId]) return;
+
+            if (currentState === STATE.BREWING) {
+                alert("이미 제조 중입니다. 현재 제조가 끝난 후 다시 시도해 주세요.");
+                return;
+            }
+
+            if (currentState === STATE.ERROR) {
+                alert("에러 상태입니다. 기기 확인 및 [초기화] 후 다시 시도해 주세요.");
+                return;
+            }
+
+            hidePopup();
+
+            currentRecipe = recipeId;
+            brewTotal = recipes[recipeId].totalSeconds;
+            brewElapsed = 0;
+            currentState = STATE.BREWING;
+
+            showBrewingView();
+
+            if (brewTimerId) clearInterval(brewTimerId);
+            if (autoResetTimeoutId) clearTimeout(autoResetTimeoutId);
+            brewTimerId = null;
+            autoResetTimeoutId = null;
+
+            brewTimerId = setInterval(() => {
+                brewElapsed += 1;
+                if (brewElapsed >= brewTotal) {
+                    clearInterval(brewTimerId);
+                    brewTimerId = null;
+                    currentState = STATE.DONE;
+                    updateUI();
+
+                    // 완료 팝업 표시
+                    showDonePopup();
+
+                    // 5초 후 자동 리셋
+                    autoResetTimeoutId = setTimeout(() => {
+                        resetAll();
+                    }, 5000);
+
+                    return;
+                }
+                updateUI();
+            }, 1000);
+
+            updateUI();
+        }
+
+        function resetAll() {
+            currentState = STATE.IDLE;
+            currentRecipe = null;
+            brewElapsed = 0;
+            brewTotal = 0;
+
+            if (brewTimerId) clearInterval(brewTimerId);
+            if (autoResetTimeoutId) clearTimeout(autoResetTimeoutId);
+            brewTimerId = null;
+            autoResetTimeoutId = null;
+
+            hidePopup();
+            showSelectionView();
+            updateUI();
+        }
+
+        function simulateError() {
+            if (currentState === STATE.ERROR) return;
+            currentState = STATE.ERROR;
+            if (brewTimerId) clearInterval(brewTimerId);
+            brewTimerId = null;
+            if (autoResetTimeoutId) clearTimeout(autoResetTimeoutId);
+            autoResetTimeoutId = null;
+            hidePopup();
+            updateUI();
+        }
+
+        recipeCards.forEach((card) => {
+            card.addEventListener("click", () => {
+                const recipeId = card.getAttribute("data-recipe-id");
+                startBrewing(recipeId);
+            });
+        });
+
+        btnReset.addEventListener("click", resetAll);
+        btnSimError.addEventListener("click", simulateError);
+
+        popupOkBtn.addEventListener("click", () => {
+            resetAll();
+        });
+
+        // 초기 상태
+        showSelectionView();
+        updateUI();
+    </script>
+</body>
+
+</html>
