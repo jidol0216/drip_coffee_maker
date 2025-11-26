@@ -92,3 +92,8 @@ doc/_build/
 .env.*
 config/local_*.yaml
 secrets/
+
+############################
+# External dependencies
+############################
+ros2_ws/src/doosan-robot2
