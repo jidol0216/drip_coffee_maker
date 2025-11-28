@@ -25,6 +25,7 @@ setup(
     entry_points={
         'console_scripts': [
             'gripper_node = baro_utils.gripper_node:main',
+            'go_home = baro_utils.go_home:main',
         ],
     },
 )
