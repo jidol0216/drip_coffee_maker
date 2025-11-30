@@ -189,7 +189,7 @@ def port_grip_position(node, returning: bool = False):
 
     logger = node.get_logger()
 
-    PORT_START_POSX = posx(442.25, -67.36, 191.30, 90.16, 94.27, -179.70)
+    PORT_START_POSX = posx(442.25, -67.36, 192.0, 90.16, 94.27, -179.70)
 
     OFFSET_Y_PLUS_50 = posx(0.0, 50.0, 0.0, 0.0, 0.0, 0.0)
     OFFSET_Y_MINUS_50 = posx(0.0, -50.0, 0.0, 0.0, 0.0, 0.0)
@@ -197,7 +197,7 @@ def port_grip_position(node, returning: bool = False):
     OFFSET_X_PLUS_100 = posx(100.0, 0.0, 0.0, 0.0, 0.0, 0.0)
     OFFSET_X_MINUS_100 = posx(-100.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
-    OFFSET_Z_MINUS_150 = posx(0.0, 0.0, -150.0, 0.0, 0.0, 0.0)
+    OFFSET_Z_MINUS = posx(0.0, 0.0, -200.0, 0.0, 0.0, 0.0)
 
     if not returning:
         logger.info("[pose] Port grip sequence (pickup) start")
@@ -242,7 +242,7 @@ def port_grip_position(node, returning: bool = False):
         # 2) z축 -150mm (포트를 선반 위에 내려놓기)
         logger.info("[pose] -> -Z 150mm")
         movel(
-            OFFSET_Z_MINUS_150,
+            OFFSET_Z_MINUS,
             vel=LIN_VEL,
             acc=LIN_ACC,
             ref=DR_BASE,
@@ -281,13 +281,13 @@ def dripping_position(node):
 
     logger = node.get_logger()
 
-    OFFSET_Z_PLUS_150 = posx(0.0, 0.0, 150.0, 0.0, 0.0, 0.0)
+    OFFSET_Z_PLUS = posx(0.0, 0.0, 200.0, 0.0, 0.0, 0.0)
     OFFSET_X_PLUS_100 = posx(100.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
     # 3) 위로 150mm 들어 올리기
     logger.info("[pose] -> +Z 150mm")
     movel(
-        OFFSET_Z_PLUS_150,
+        OFFSET_Z_PLUS,
         vel=LIN_VEL,
         acc=LIN_ACC,
         ref=DR_BASE,

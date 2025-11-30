@@ -32,10 +32,10 @@ ANGLE = [360.0, 0.0]
 # 틸팅(J6) 기본 프로파일
 # =============================
 # vel/acc는 여기 값을 상한선(클램프)처럼 사용
-BASE_VEL_JNT_MAX = 45.0   # deg/s
-BASE_ACC_JNT_MAX = 150.0  # deg/s^2
-MIN_VEL_JNT = 5.0         # 너무 느려서 안 움직이는거 방지
-MIN_ACC_JNT = 20.0
+BASE_VEL_JNT_MAX = 15.0   # deg/s
+BASE_ACC_JNT_MAX = 60.0  # deg/s^2
+MIN_VEL_JNT = 2.0         # 너무 느려서 안 움직이는거 방지
+MIN_ACC_JNT = 10.0
 
 # 시작각도로 맞출 때 사용하는 안전한 속도/가속도
 START_TILT_VEL = 20.0
@@ -144,7 +144,7 @@ def run_tilting(
     avg_vel = abs(tilt_delta_deg) / effective_time  # deg/s
 
     # vel은 avg_vel 근처로, 하한/상한 클램프
-    vel = avg_vel * 1.2
+    vel = avg_vel
     vel = max(vel, MIN_VEL_JNT)
     vel = min(vel, BASE_VEL_JNT_MAX)
 
