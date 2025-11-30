@@ -24,7 +24,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'movec = motion_controller.movec:main',
+            'pouring_node = motion_controller.pouring_node:main',
         ],
     },
 )
