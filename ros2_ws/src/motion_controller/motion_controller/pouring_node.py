@@ -31,10 +31,10 @@ ANGLE = [360.0, 0.0]
 # =============================
 # 틸팅(J6) 기본 프로파일
 # =============================
-# vel/acc는 여기 값을 상한선(클램프)처럼 사용
-BASE_VEL_JNT_MAX = 15.0   # deg/s
-BASE_ACC_JNT_MAX = 60.0  # deg/s^2
-MIN_VEL_JNT = 2.0         # 너무 느려서 안 움직이는거 방지
+# 상한/하한
+BASE_VEL_JNT_MAX = 15.0    # deg/s
+BASE_ACC_JNT_MAX = 60.0    # deg/s^2
+MIN_VEL_JNT = 2.0          # 너무 느려서 안 움직이는 것 방지
 MIN_ACC_JNT = 10.0
 
 # 시작각도로 맞출 때 사용하는 안전한 속도/가속도
@@ -120,10 +120,10 @@ def run_tilting(
     stop_event: threading.Event,
 ):
     """
-    비동기 틸팅 함수 (J6, 상대).
+    stepwise 비동기 틸팅 함수 (J6, 상대).
     - tilt_delta_deg: 시작각도에서 최종각도까지의 차이 (end - start)
     - total_time    : 해당 각도만큼 기울이는 데 걸리는 목표 시간 (초)
-    - stop_event    : 외부에서 True가 되면 조기 종료 (보통 circling에서 사용)
+    - stop_event    : 외부에서 True가 되면 조기 종료
     """
     from DSR_ROBOT2 import (
         amovej,
@@ -133,48 +133,77 @@ def run_tilting(
 
     logger = node.get_logger()
 
+    if abs(tilt_delta_deg) < 1e-3:
+        logger.info("[tilt-step] delta ~ 0deg, skip tilting")
+        return
+
     if total_time <= 0.0:
         logger.warn(f"[tilt] total_time <= 0 ({total_time}), clamp to 1.0s")
         total_time = 1.0
 
-    # 너무 짧으면 위험하니 최소 0.5초
-    effective_time = max(total_time, 0.5)
+    # 너무 짧으면 위험하니 최소 1초
+    total_time = max(total_time, 1.0)
 
-    # 평균 속도 = 각도 / 시간
-    avg_vel = abs(tilt_delta_deg) / effective_time  # deg/s
+    # 단계 수 결정: 각 step당 2~3deg 정도가 되도록
+    # 최소 10스텝 이상
+    N = max(int(abs(tilt_delta_deg) / 2.0), 10)
+    step_angle = tilt_delta_deg / N
+    step_time = total_time / N
 
-    # vel은 avg_vel 근처로, 하한/상한 클램프
-    vel = avg_vel
+    # 너무 짧은 스텝 간격은 0.05s 이상으로
+    if step_time < 0.05:
+        logger.warn(
+            f"[tilt-step] step_time too small ({step_time:.3f}s), "
+            "clamp to 0.05s and recalc N"
+        )
+        step_time = 0.05
+        N = int(total_time / step_time)
+        if N <= 0:
+            N = 1
+        step_angle = tilt_delta_deg / N
+
+    # 속도/가속도 계산 (step 기준)
+    # 한 step에서 step_angle을 step_time 안에 보낼 수 있을 정도의 속도
+    avg_vel = abs(step_angle) / step_time  # deg/s
+    vel = avg_vel * 1.5                    # 약간 여유
     vel = max(vel, MIN_VEL_JNT)
     vel = min(vel, BASE_VEL_JNT_MAX)
 
-    # acc는 vel의 몇 배, 역시 클램프
     acc = vel * 3.0
     acc = max(acc, MIN_ACC_JNT)
     acc = min(acc, BASE_ACC_JNT_MAX)
 
     logger.info(
-        f"[tilt] start | delta={tilt_delta_deg:.2f}deg, "
-        f"effective_time={effective_time:.2f}s, "
+        f"[tilt-step] start | total_delta={tilt_delta_deg:.2f}deg, "
+        f"total_time={total_time:.2f}s, steps={N}, "
+        f"step_angle={step_angle:.2f}deg, step_time={step_time:.3f}s, "
         f"vel={vel:.2f}deg/s, acc={acc:.2f}deg/s^2"
     )
 
-    TILT_DELTA = [0.0, 0.0, 0.0, 0.0, 0.0, tilt_delta_deg]
+    for i in range(N):
+        if stop_event.is_set():
+            logger.info(f"[tilt-step] stop_event set, break at step {i}/{N}")
+            break
 
-    with ROBOT_API_LOCK:
-        amovej(
-            TILT_DELTA,
-            vel=vel,
-            acc=acc,
-            mod=DR_MV_MOD_REL,
-            ra=DR_MV_RA_DUPLICATE,
-        )
+        TILT_STEP = [0.0, 0.0, 0.0, 0.0, 0.0, step_angle]
 
-    start_time = time.time()
-    while not stop_event.is_set() and (time.time() - start_time) < effective_time:
-        time.sleep(0.05)
+        with ROBOT_API_LOCK:
+            amovej(
+                TILT_STEP,
+                vel=vel,
+                acc=acc,
+                mod=DR_MV_MOD_REL,
+                ra=DR_MV_RA_DUPLICATE,
+            )
 
-    logger.info("[tilt] done (one-way)")
+        # step_time 동안 대기 (중간에 stop_event 체크)
+        t_start = time.time()
+        while (time.time() - t_start) < step_time:
+            if stop_event.is_set():
+                break
+            time.sleep(0.01)
+
+    logger.info("[tilt-step] done")
 
 
 def pour_over(
@@ -192,8 +221,8 @@ def pour_over(
 
     동작 순서:
       1) J6를 tilt_start_deg 만큼 먼저 기울여서 시작 각도로 맞춤 (동기 movej)
-      2) 써클링 쓰레드 시작 (stop_event 볼 때까지 반복)
-      3) 틸팅 쓰레드 시작 (start -> end 를 tilt_time 동안 기울임)
+      2) 써클링 쓰레드 시작 (stop_event 볼 때까지 계속 원 그리기)
+      3) 틸팅 쓰레드 시작 (start -> end 를 tilt_time 동안 여러 step으로 나누어 기울임)
       4) 틸팅이 끝나면 stop_event set → 써클링도 마지막 루프 마치고 종료
     """
     from DSR_ROBOT2 import (
@@ -210,9 +239,8 @@ def pour_over(
         f"tilt_time={tilt_time}s"
     )
 
-    # 1) 먼저 시작 각도로 J6 맞추기 (상대 movej, 동기)
-    start_delta = tilt_start_deg
-    START_DELTA = [0.0, 0.0, 0.0, 0.0, 0.0, start_delta]
+    # 1) 시작 각도로 J6 맞추기 (상대 movej, 동기)
+    START_DELTA = [0.0, 0.0, 0.0, 0.0, 0.0, tilt_start_deg]
 
     logger.info(f"[combo] pre-tilt to start angle: {tilt_start_deg}deg")
     with ROBOT_API_LOCK:
@@ -223,7 +251,7 @@ def pour_over(
             mod=DR_MV_MOD_REL,
             ra=DR_MV_RA_DUPLICATE,
         )
-    logger.info("[combo] pre-tilt done, start circling + timed tilting")
+    logger.info("[combo] pre-tilt done, start circling + stepwise tilting")
 
     # 2) 써클링 & 틸팅 동시 시작
     stop_event = threading.Event()
@@ -236,13 +264,13 @@ def pour_over(
             logger.error(f"[circling] error: {e}")
             stop_event.set()
 
-    # 틸팅 쓰레드: start->end 까지 기울이고 끝나면 stop_event set
+    # 틸팅 쓰레드: start->end 까지 stepwise로 기울이고 끝나면 stop_event set
     def tilt_task():
         try:
             delta = tilt_end_deg - tilt_start_deg
             run_tilting(node, delta, tilt_time, stop_event)
         except Exception as e:
-            logger.error(f"[tilt] error: {e}")
+            logger.error(f"[tilt-step] error: {e}")
         finally:
             stop_event.set()
 
@@ -291,12 +319,12 @@ def main(args=None):
         set_robot_mode(ROBOT_MODE_AUTONOMOUS)
 
     # 파라미터 선언
-    node.declare_parameter("circle_radius", 10.0)       # mm 단위: 10, 15, 20 ...
+    node.declare_parameter("circle_radius", 10.0)          # mm 단위: 10, 15, 20 ...
     node.declare_parameter("circle_speed_mode", "medium")  # slow / medium / fast
 
-    node.declare_parameter("tilt_start_deg", 10.0)      # 시작 각도 (상대, deg)
-    node.declare_parameter("tilt_end_deg", 60.0)        # 최종 각도 (상대, deg)
-    node.declare_parameter("tilt_time", 8.0)            # 시작→최종까지 걸리는 시간 (sec)
+    node.declare_parameter("tilt_start_deg", 10.0)         # 시작 각도 (상대, deg)
+    node.declare_parameter("tilt_end_deg", 40.0)           # 최종 각도 (상대, deg)
+    node.declare_parameter("tilt_time", 8.0)               # 시작→최종까지 걸리는 시간 (sec)
 
     circle_radius = node.get_parameter("circle_radius").get_parameter_value().double_value
     circle_speed_mode = node.get_parameter("circle_speed_mode").get_parameter_value().string_value

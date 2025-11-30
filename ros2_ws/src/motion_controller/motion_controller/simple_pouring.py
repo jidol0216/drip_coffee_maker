@@ -37,7 +37,7 @@ def main(args=None):
 
     node.declare_parameter("tilt_start_deg", 10.0)      # 시작 각도 (상대, deg)
     node.declare_parameter("tilt_end_deg", 20.0)        # 최종 각도 (상대, deg)
-    node.declare_parameter("tilt_time", 20.0)            # 시작→최종까지 걸리는 시간 (sec)
+    node.declare_parameter("tilt_time", 10.0)            # 시작→최종까지 걸리는 시간 (sec)
 
     circle_radius = node.get_parameter("circle_radius").get_parameter_value().double_value
     circle_speed_mode = node.get_parameter("circle_speed_mode").get_parameter_value().string_value
