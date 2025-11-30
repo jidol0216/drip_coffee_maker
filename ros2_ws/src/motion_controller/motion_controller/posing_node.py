@@ -16,12 +16,12 @@ DR_init.__dsr__model = ROBOT_MODEL
 # =============================
 
 # 직선/포즈 이동용 (movel)
-LIN_VEL = [50.0, 100.0]   # v1, v2
-LIN_ACC = [500.0, 500.0]  # a1, a2
+LIN_VEL = [100.0, 200.0]   # v1, v2
+LIN_ACC = [100.0, 100.0]  # a1, a2
 
 # 관절 이동용 (movej)
-JNT_VEL = 50.0            # deg/s
-JNT_ACC = 100.0           # deg/s^2
+JNT_VEL = 100.0            # deg/s
+JNT_ACC = 200.0           # deg/s^2
 
 
 def grounds_grip_position(node, returning: bool = False):
@@ -189,7 +189,7 @@ def port_grip_position(node, returning: bool = False):
 
     logger = node.get_logger()
 
-    PORT_START_POSX = posx(442.25, -67.36, 192.0, 90.16, 94.27, -179.70)
+    PORT_START_POSX = posx(442.25, -67.36, 200.0, 90.16, 94.27, -179.70)
 
     OFFSET_Y_PLUS_50 = posx(0.0, 50.0, 0.0, 0.0, 0.0, 0.0)
     OFFSET_Y_MINUS_50 = posx(0.0, -50.0, 0.0, 0.0, 0.0, 0.0)
