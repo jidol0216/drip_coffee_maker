@@ -26,6 +26,7 @@ setup(
         'console_scripts': [
             'pouring_node = motion_controller.pouring_node:main',
             'posing_node = motion_controller.posing_node:main',
+            'simple_pouring = motion_controller.simple_pouring:main',
         ],
     },
 )
