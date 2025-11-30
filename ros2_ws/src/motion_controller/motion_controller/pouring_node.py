@@ -258,6 +258,26 @@ def pour_over(
 
     logger.info("[combo] circling + tilt all done")
 
+def hold_horizontally(node, current_deg):
+    from DSR_ROBOT2 import (
+        movej,
+        posj,
+        DR_MV_MOD_REL,
+        DR_MV_RA_DUPLICATE,
+    )
+
+    logger = node.get_logger()
+    logger.info(f"Restoring tilted angle to -{current_deg}")
+
+    RESTORE_POSJ = posj(0.0, 0.0, 0.0, 0.0, 0.0, current_deg * -1.0)
+
+    movej(
+        RESTORE_POSJ,
+        vel=START_TILT_VEL,
+        acc=START_TILT_ACC,
+        mod=DR_MV_MOD_REL,
+        ra=DR_MV_RA_DUPLICATE,
+    )
 
 def main(args=None):
     rclpy.init(args=args)
@@ -294,6 +314,7 @@ def main(args=None):
             tilt_end_deg=tilt_end_deg,
             tilt_time=tilt_time,
         )
+        hold_horizontally(node, tilt_end_deg)
     except KeyboardInterrupt:
         node.get_logger().info("Interrupted by user")
     except Exception as e:
