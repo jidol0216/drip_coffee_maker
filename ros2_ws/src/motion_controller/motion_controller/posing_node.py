@@ -304,6 +304,198 @@ def dripping_position(node):
     )
     logger.info("[pose] Now at DRIPPING position")
 
+def driper_grip_position(node, returning: bool = False):
+    """
+    Bool 값으로 동작을 분리하여 실행하는 사용자 정의 그립 및 드롭 시퀀스.
+
+    returning=False (기본 동작):
+      1. GRIP_START_POSX로 이동 후 그립.
+      2. Z축 100mm 상승.
+      3. Y축 200mm 하강.
+      
+    returning=True (복귀 동작):
+      1. Z축 300mm 하강 (물체 내려놓을 위치).
+      2. 그립 해제.
+      3. Z축 300mm 상승 (복귀 준비).
+    """
+    from DSR_ROBOT2 import (
+        movel,
+        posx,
+        DR_BASE,
+        DR_MV_MOD_ABS,
+        DR_MV_MOD_REL,
+        DR_MV_RA_DUPLICATE,
+    )
+    from baro_utils.gripper_node import close_gripper, open_gripper
+
+    logger = node.get_logger()
+
+    # ====== 1. 포즈 및 이동량 정의 (전역 변수 LIN_VEL/LIN_ACC 사용) ======
+    
+    # 물체를 잡을 초기 절대 위치 (절대 좌표, posx)
+    GRIP_READY_POSX = posx(663.210, -67.850, 235.820, 88.68, 91.65, 179.94)
+
+    # 상대 이동량 (상대 좌표, posx)
+    GRIP_START_POSX = posx(0.0, 40.0, 0.0, 0.0, 0.0, 0.0) # Y축 +40mm (접근용)
+    LIFT_UP_50MM_Z = posx(0.0, 0.0, 50.0, 0.0, 0.0, 0.0)    # Z축 +50mm (상승)
+    MOVE_DOWN_150MM_X_Y = posx(-150.0, -150.0, 0.0, 0.0, 0.0, 0.0) # X축 -150mm, Y축 -1500mm (하강)    
+    DROP_DOWN_130MM_Z = posx(0.0, 0.0, -130.0, 0.0, 0.0, 0.0) # Z축 -130mm (하강 - 지면까지)
+    DROP_SAFE_50MM_Y = posx(0.0, -50.0, 0.0, 0.0, 0.0, 0.0) # Y축 -50mm (안전거리 확보용)
+    DROP_SAFE_2_50MM_Y = posx(0.0, 50.0, 0.0, 0.0, 0.0, 0.0) # Y축 -50mm (안전거리 확보용)   
+    GRIP_START_2_POSX = posx(0.0, -40.0, 0.0, 0.0, 0.0, 0.0) # Y축 -40mm (접근용)
+    LIFT_DOWN_50MM_Z = posx(0.0, 0.0, -50.0, 0.0, 0.0, 0.0)    # Z축 -50mm (하강)
+    MOVE_UP_150MM_X_Y = posx(150.0, 150.0, 0.0, 0.0, 0.0, 0.0) # X축 150mm, Y축 150mm (상승)    
+    DROP_UP_130MM_Z = posx(0.0, 0.0, 130.0, 0.0, 0.0, 0.0) # Z축 130mm (지면에서 + 상승)
+    
+    # ====== 2. 로봇 동작 시퀀스 (Bool 값으로 분기) ======
+
+    if not returning:
+        # **물체를 잡는 단계 (Pickup and Pre-positioning)**
+        logger.info("[pose] Custom Grip sequence (Pickup) start")
+
+        # 1) 물체 잡을 대기 위치로 이동 (절대 이동)
+        logger.info("[pose] -> Move to GRIP START posx")
+        movel(
+            GRIP_READY_POSX,
+            vel=LIN_VEL,
+            acc=LIN_ACC,
+            ref=DR_BASE,
+            mod=DR_MV_MOD_ABS,
+            ra=DR_MV_RA_DUPLICATE,
+        )
+
+        # 2) 물체 잡을 위치로 이동 (상대 이동)
+        logger.info("[pose] -> Move to GRIP START posx")
+        movel(
+            GRIP_START_POSX,
+            vel=LIN_VEL,
+            acc=LIN_ACC,
+            ref=DR_BASE,
+            mod=DR_MV_MOD_ABS,
+            ra=DR_MV_RA_DUPLICATE,
+        )
+
+        # 3) 물체 그립
+        logger.info("[gripper] -> Close gripper to grab object")
+        close_gripper()
+
+        # 4) Z축으로 50mm 상승 (상대 이동)
+        logger.info("[pose] -> LIFT UP 50mm (Z+)")
+        movel(
+            LIFT_UP_50MM_Z,
+            vel=LIN_VEL,
+            acc=LIN_ACC,
+            ref=DR_BASE,
+            mod=DR_MV_MOD_REL,
+            ra=DR_MV_RA_DUPLICATE,
+        )
+
+        # 5) X축 -150mm, Y축 -150mm (하강)
+        logger.info("[pose] -> MOVE DOWN 150mm (X-), 150mm (Y-)")
+        movel(
+            MOVE_DOWN_150MM_X_Y,
+            vel=LIN_VEL,
+            acc=LIN_ACC,
+            ref=DR_BASE,
+            mod=DR_MV_MOD_REL,
+            ra=DR_MV_RA_DUPLICATE,
+        )
+
+        # 6) Z축 -130mm (하강 - 지면까지)
+        logger.info("[pose] -> MOVE DOWN 130mm (Z-)")
+        movel(
+            DROP_DOWN_130MM_Z,
+            vel=LIN_VEL,
+            acc=LIN_ACC,
+            ref=DR_BASE,
+            mod=DR_MV_MOD_REL,
+            ra=DR_MV_RA_DUPLICATE,
+        )
+
+        # 7) 그립 오픈
+        logger.info("[gripper] -> Open gripper to release object")
+        open_gripper()
+
+        # 8) Y축 -50mm (안전거리 확보용)
+        logger.info("[pose] -> MOVE DOWN 50mm (Y-)")
+        movel(
+            DROP_SAFE_50MM_Y,
+            vel=LIN_VEL,
+            acc=LIN_ACC,
+            ref=DR_BASE,
+            mod=DR_MV_MOD_REL,
+            ra=DR_MV_RA_DUPLICATE,
+        )
+
+        logger.info("[pose] Driper Grip sequence (Pickup) done. Ready for Drop.")
+
+    else:
+        # **물체를 내려놓는 단계 (Dropping and Return)**
+        logger.info("[pose] Custom Drop sequence (Return) start")
+        
+        # 1) Y축 50mm (안전거리 확보용)
+        logger.info("[pose] -> DROP DOWN 300mm (Z- to floor)")
+        movel(
+            DROP_SAFE_2_50MM_Y,
+            vel=LIN_VEL,
+            acc=LIN_ACC,
+            ref=DR_BASE,
+            mod=DR_MV_MOD_REL,
+            ra=DR_MV_RA_DUPLICATE,
+        )
+
+        # 2) 그립
+        logger.info("[gripper] -> Close gripper to grab object")
+        close_gripper()
+        
+        # 3) 안전을 위해 Z축 130mm 상승 (상대 이동)
+        logger.info("[pose] -> LIFT UP 300mm (Z+ for clearance)")
+        movel(
+            DROP_UP_130MM_Z,
+            vel=LIN_VEL,
+            acc=LIN_ACC,
+            ref=DR_BASE,
+            mod=DR_MV_MOD_REL,
+            ra=DR_MV_RA_DUPLICATE,
+        )
+        # 4) X축 150mm, Y축 150mm (상승)
+        logger.info("[pose] -> MOVE UP 150mm (X+), 150mm (Y+)")
+        movel(
+            MOVE_UP_150MM_X_Y,
+            vel=LIN_VEL,
+            acc=LIN_ACC,
+            ref=DR_BASE,
+            mod=DR_MV_MOD_REL,
+            ra=DR_MV_RA_DUPLICATE,
+        )
+        # 5) Z축 -50mm (하강)
+        logger.info("[pose] -> LIFT DOWN 50mm (Z-)")
+        movel(
+            LIFT_DOWN_50MM_Z,
+            vel=LIN_VEL,
+            acc=LIN_ACC,
+            ref=DR_BASE,
+            mod=DR_MV_MOD_REL,
+            ra=DR_MV_RA_DUPLICATE,
+        )
+        # 6) 그립 해제
+        logger.info("[gripper] -> Open gripper to release object")
+        open_gripper()
+
+        # 6) Y축 -40mm (안전거리 확보용)
+        logger.info("[pose] -> Move to GRIP START posx")
+        movel(
+            GRIP_START_2_POSX,
+            vel=LIN_VEL,
+            acc=LIN_ACC,
+            ref=DR_BASE,
+            mod=DR_MV_MOD_REL,
+            ra=DR_MV_RA_DUPLICATE,
+        )
+        logger.info("[pose] Custom Drop sequence (Return) done")
+
+
+
 def shift_x_relative(dx_mm: float):
     from DSR_ROBOT2 import (
         movel,
@@ -367,6 +559,12 @@ def main(args=None):
     close_gripper()
     dripping_position(node)
     port_grip_position(node, returning=True)
+
+    # 3. 드립퍼 픽업 -> 랜딩 위치 -> 반납
+    logger.info("[TEST] Custom Grip and Drop sequence (Bool)")
+    
+    driper_grip_position(node, returning=False) 
+    driper_grip_position(node, returning=True)
 
     logger.info("=== Posing Node Test DONE ===")
 
