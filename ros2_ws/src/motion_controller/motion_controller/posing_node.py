@@ -304,7 +304,7 @@ def dripping_position(node):
     )
     logger.info("[pose] Now at DRIPPING position")
 
-def driper_grip_position(node, returning: bool = False):
+def dripper_grip_position(node, returning: bool = False):
     """
     Bool 값으로 동작을 분리하여 실행하는 사용자 정의 그립 및 드롭 시퀀스.
 
@@ -371,7 +371,7 @@ def driper_grip_position(node, returning: bool = False):
             vel=LIN_VEL,
             acc=LIN_ACC,
             ref=DR_BASE,
-            mod=DR_MV_MOD_ABS,
+            mod=DR_MV_MOD_REL,
             ra=DR_MV_RA_DUPLICATE,
         )
 
@@ -563,8 +563,8 @@ def main(args=None):
     # 3. 드립퍼 픽업 -> 랜딩 위치 -> 반납
     logger.info("[TEST] Custom Grip and Drop sequence (Bool)")
     
-    driper_grip_position(node, returning=False) 
-    driper_grip_position(node, returning=True)
+    dripper_grip_position(node, returning=False) 
+    dripper_grip_position(node, returning=True)
 
     logger.info("=== Posing Node Test DONE ===")
 
