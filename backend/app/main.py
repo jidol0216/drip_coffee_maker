@@ -6,6 +6,7 @@ import json
 
 from .database import Base, engine, get_db
 from . import models, schemas
+from . import ros_bridge
 
 Base.metadata.create_all(bind=engine)
 
@@ -129,3 +130,53 @@ def delete_recipe(recipe_id: int, db: Session = Depends(get_db)):
     db.delete(recipe)
     db.commit()
     return {"message": "Recipe deleted"}
+
+@app.post("/brew/start")
+def start_brew(
+    request: schemas.BrewingRequest,
+    db: Session = Depends(get_db),
+):
+
+    # 1) 레시피 존재 여부 확인
+    recipe = db.query(models.Recipe).filter(models.Recipe.id == request.recipe_id).first()
+    if not recipe:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+
+    # 2) 원두 존재 여부 확인 (UI상 이미 선택했겠지만 백엔드에서도 한 번 검증)
+    bean = db.query(models.Bean).filter(models.Bean.id == request.bean_id).first()
+    if not bean:
+        raise HTTPException(status_code=404, detail="Bean not found")
+
+    # 3) 레시피 스텝 JSON 파싱 → PourStep 리스트로 변환
+    steps: list[schemas.PourStep] = []
+    if recipe.steps_json:
+        try:
+            raw_steps = json.loads(recipe.steps_json)  # list[dict]
+            steps = [schemas.PourStep(**s) for s in raw_steps]
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Failed to parse recipe steps: {e}",
+            )
+
+    if not steps:
+        raise HTTPException(status_code=400, detail="Recipe has no steps")
+
+
+    # 4) ROS2 recipe_manager 실행
+    try:
+        pid = ros_bridge.start_recipe_brew(steps)
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to start ROS recipe_manager: {e}",
+        )
+
+    # 5) 프론트엔드에 성공 응답 반환
+    return {
+        "status": "started",
+        "recipe_id": request.recipe_id,
+        "bean_id": request.bean_id,
+        "pid": pid,
+        "message": "Brewing started via ROS2 recipe_manager",
+    }

@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import "./App.css";
 
 import type { Mode, Screen, Bean, Recipe } from "./types";
-import { fetchBeans, fetchRecipes } from "./api";
+import { fetchBeans, fetchRecipes, startBrewing } from "./api";
 
 import WelcomeScreen from "./screens/WelcomeScreen";
 import BeanScreen from "./screens/BeanScreen";
@@ -91,6 +91,30 @@ function App() {
   };
 
   // ========================================
+  // 레시피 시작 (프론트 → 백엔드 → ROS2)
+  // ========================================
+  const handleStartRecipe = async () => {
+    if (!selectedRecipeId || !selectedBean) {
+      console.warn("레시피 또는 원두가 선택되지 않았습니다.");
+      return;
+    }
+
+    try {
+      // 1) 백엔드에 "이 레시피로 시작해라" 요청
+      await startBrewing({
+        recipeId: selectedRecipeId,
+        beanId: selectedBean.id,
+      });
+
+      // 2) 성공하면 브루잉 진행 화면으로 전환
+      setScreen("progress");
+    } catch (e) {
+      console.error("브루잉 시작 요청 실패", e);
+      // TODO: 나중에 UI로 에러 표시 (토스트, 모달 등)
+    }
+  };
+
+  // ========================================
   // 화면 렌더링
   // ========================================
   return (
@@ -135,7 +159,7 @@ function App() {
               selectedRecipeId={selectedRecipeId}
               onSelectRecipe={setSelectedRecipeId}
               onBack={() => setScreen("beans")}
-              onStartRecipe={() => setScreen("progress")}
+              onStartRecipe={handleStartRecipe}
             />
           ) : screen === "progress" ? (
             <ProgressScreen

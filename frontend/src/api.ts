@@ -134,3 +134,15 @@ export async function deleteBean(beanId: number) {
 export async function deleteRecipe(recipeId: number) {
   await api.delete(`/recipes/${recipeId}`);
 }
+
+export async function startBrewing(params: {
+  recipeId: number;
+  beanId: number;
+}) {
+  const res = await api.post("/brew/start", {
+    recipe_id: params.recipeId,
+    bean_id: params.beanId,
+  });
+
+  return res.data;
+}

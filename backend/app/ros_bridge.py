@@ -1,42 +1,76 @@
-# app/ros_bridge.py
+# backend/app/ros_bridge.py
+from __future__ import annotations
 
-# def start_brew(recipe):
-#     print("=== SEND TO ROS2 ===")
-#     print("Name:", recipe.name)
-#     print("Water:", recipe.water_amount)
-#     print("Pour Speed1:", recipe.pour_speed1)
-#     print("Circle Size1:", recipe.circle_size1)
-#     print("Circle Speed1:", recipe.circle_speed1)
-#     print("Pour Speed2:", recipe.pour_speed2)
-#     print("Circle Size2:", recipe.circle_size2)
-#     print("Circle Speed2:", recipe.circle_speed2)
-#     print("Pour Speed3:", recipe.pour_speed3)
-#     print("Circle Size3:", recipe.circle_size3)
-#     print("Circle Speed3:", recipe.circle_speed3)
-
-#     # TODO: 실제 ROS2 node 실행
-#     # ex) subprocess.run(["python3", "m0609_brew.py", str(recipe.water_amount), ...])
-#     # or publish to ROS2 topic
-
-# def stop_brew():
-#     print("[ROS] Stop brewing command sent.")
-
-
-# ros_bridge.py
 import subprocess
-import threading
+from typing import List
 
-def start_brew(recipe):
-    print("=== SEND TO ROS2 ===")
-    print(recipe)
+from .schemas import PourStep
 
-    # 예시: ROS2 Python 파일 실행 (추후 너가 실제 파일명으로 교체)
-    threading.Thread(
-        target=subprocess.run,
-        args=(["python3", "m0609_brew.py", str(recipe.water_amount)],),
-        daemon=True
-    ).start()
 
-def stop_brew():
-    print("[ROS] Stop brewing command sent.")
-    # TODO: /stop topic publish 등
+def build_ros_params_from_steps(steps: List[PourStep]) -> list[str]:
+    """
+    PourStep 리스트를 recipe_manager에 넘길 ROS 파라미터 형식으로 변환.
+
+    결과 예:
+      ["--ros-args",
+       "-p", "step1.water:=60",
+       "-p", "step1.speed:=medium",
+       "-p", "step1.circle_size:=medium",
+       "-p", "step1.circle_speed:=fast",
+       "-p", "step2.water:=80",
+       ...]
+    """
+    ros_args: list[str] = []
+
+    # 안전하게 앞 3단계까지만 사용 (레시피 스펙이 3차 추출 고정이니까)
+    for idx, step in enumerate(steps[:3], start=1):
+        prefix = f"step{idx}"
+
+        # DB에는 water가 str로 되어 있어서 int로 한 번 변환 시도
+        try:
+            water_int = int(step.water)
+        except ValueError:
+            # 잘못된 값이면 60ml 기본으로
+            water_int = 60
+
+        ros_args.extend(
+            [
+                "-p",
+                f"{prefix}.water:={water_int}",
+                "-p",
+                f"{prefix}.speed:={step.speed}",
+                "-p",
+                f"{prefix}.circle_size:={step.circleSize}",
+                "-p",
+                f"{prefix}.circle_speed:={step.circleSpeed}",
+            ]
+        )
+
+    if not ros_args:
+        return []
+
+    # 처음에 한 번만 --ros-args 붙이고 뒤에 -p들 붙이기
+    return ["--ros-args", *ros_args]
+
+
+def start_recipe_brew(steps: List[PourStep]) -> int:
+    """
+    ros2 run baro_bringup recipe_manager 를 레시피 스텝과 함께 실행.
+    비동기로 프로세스를 시작하고, PID를 반환한다.
+    """
+
+    base_cmd = ["ros2", "run", "baro_bringup", "recipe_manager"]
+    ros_args = build_ros_params_from_steps(steps)
+    cmd = base_cmd + ros_args
+
+    # 주의: backend를 실행하는 쉘에서 반드시
+    #   source /opt/ros/humble/setup.bash
+    #   source ~/ros2_ws/install/setup.bash
+    # 가 되어 있어야 ros2 명령이 정상 동작함.
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+
+    return proc.pid

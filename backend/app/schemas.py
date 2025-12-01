@@ -64,3 +64,11 @@ class RecipeRead(RecipeBase):
 
     class Config:
         from_attributes = True
+
+# ===========================
+# Brew Schema
+# ===========================
+
+class BrewingRequest(BaseModel):
+    recipe_id: int
+    bean_id: int
