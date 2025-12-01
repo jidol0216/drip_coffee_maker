@@ -2,6 +2,7 @@
 import time
 from dataclasses import dataclass
 from typing import List
+from std_msgs.msg import String
 
 import rclpy
 from rclpy.node import Node
@@ -86,6 +87,10 @@ class RecipeManager:
         self.node = node
         self.logger = node.get_logger()
 
+        # 상태 퍼블리셔
+        self.status_pub = node.create_publisher(String, "brew_status", 10)
+        self.current_step_index = 0
+
         from baro_utils.go_home import move_to_home
         from baro_utils.gripper_node import (
             setup_gripper,
@@ -117,6 +122,25 @@ class RecipeManager:
         self.port_grip_position = port_grip_position
         self.dripping_position = dripping_position
         self.dripper_grip_position = dripper_grip_position
+
+    def publish_status(self, phase: str, step_idx: int | None = None):
+        """
+        phase 예시:
+          - "ready"
+          - "blooming"
+          - "extract_1", "extract_2", "extract_3"
+          - "done"
+        step_idx는 필요하면 단계 번호(1,2,3) 같이 넣는 용도
+        """
+        msg = String()
+        if step_idx is None:
+            msg.data = phase
+        else:
+            msg.data = f"{phase}:{step_idx}"
+
+        self.status_pub.publish(msg)
+        self.logger.info(f"[STATUS] {msg.data}")
+
 
     # -------------------------
     # 매핑 로직
@@ -193,8 +217,11 @@ class RecipeManager:
                 "현재 구현은 3차 추출을 기준으로 동작합니다."
             )
 
+        self.publish_status("ready")
+
         # 0. 초기 셋업 -> 드리퍼 올리기
         self.logger.info("=== RecipeManager: 초기 셋업 시작 ===")
+        self.publish_status("preparing")
         self.setup_gripper(self.node)
         if self.is_gripper_closed():
             self.open_gripper()
@@ -221,6 +248,7 @@ class RecipeManager:
 
         for idx, step in enumerate(steps, start=1):
             self.logger.info(f"[EXTRACT {idx}] Start")
+            self.publish_status(f"extract_{idx}", step_idx=idx)
 
             (
                 circle_radius,
@@ -275,6 +303,7 @@ class RecipeManager:
         self.move_to_home(self.node)
 
         self.logger.info("=== RecipeManager: 전체 레시피 수행 완료 ===")
+        self.publish_status("done")
 
 
 # =============================

@@ -180,3 +180,16 @@ def start_brew(
         "pid": pid,
         "message": "Brewing started via ROS2 recipe_manager",
     }
+
+@app.on_event("startup")
+def startup_event():
+    # 백엔드 시작할 때 상태 리스너도 같이 시작
+    ros_bridge.start_status_listener()
+
+
+@app.get("/brew/status")
+def brew_status():
+    status = ros_bridge.get_last_status()
+    if status is None:
+        return {"status": "idle"}
+    return {"status": status}

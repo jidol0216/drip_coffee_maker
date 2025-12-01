@@ -8,6 +8,7 @@ import stepBloomingImg from "../assets/step_blooming.jpg";
 import step1stImg from "../assets/step_1st.jpg";
 import step2ndImg from "../assets/step_2nd.jpg";
 import step3rdImg from "../assets/step_3rd.jpg";
+import { fetchBrewStatus } from "../api";
 
 type Props = {
   bean: Bean | null;
@@ -67,65 +68,110 @@ const DUMMY_STEPS: BrewStep[] = [
   },
 ];
 
+// 로봇/백엔드가 보내는 status 문자열 → 화면상의 STEP key로 매핑
+function mapBackendStatusToStepKey(rawStatus: string | null | undefined): string {
+  if (!rawStatus) return "READY";
+
+  const status = rawStatus.toLowerCase(); // ex) "blooming:1", "extract_2:2", "ready", "done"
+
+  if (status.startsWith("ready")) return "READY";
+  if (status.startsWith("preparing")) return "POUR_BEANS";
+  if (status.startsWith("blooming")) return "BLOOMING";
+  if (status.startsWith("extract_1")) return "EXTRACT_1ST";
+  if (status.startsWith("extract_2")) return "EXTRACT_2ND";
+  if (status.startsWith("extract_3")) return "EXTRACT_3RD";
+  if (status.startsWith("done") || status.startsWith("complete")) return "COMPLETE";
+
+  // 그 밖의 값이 오면 일단 READY로 처리
+  return "READY";
+}
+
 const ProgressScreen: React.FC<Props> = ({
   bean,
   recipe,
   onExit,
   onFinish,
 }) => {
+  // 현재 STEP key ("READY" | "BLOOMING" | "EXTRACT_1ST" | ...)
+  const [currentStepKey, setCurrentStepKey] = useState<string>("READY");
+
+  // 진행률 / 무게
   const [progressPercent, setProgressPercent] = useState(0);
   const [currentWeight, setCurrentWeight] = useState(0);
   const targetWeight = 180;
 
+  // 현재 step index
   const currentIndex = (() => {
-    if (progressPercent < 7) return 0;
-    if (progressPercent < 17) return 1;
-    if (progressPercent < 30) return 2;
-    if (progressPercent < 55) return 3;
-    if (progressPercent < 80) return 4;
-    if (progressPercent < 100) return 5;
-    return 6;
+    const idx = DUMMY_STEPS.findIndex((s) => s.key === currentStepKey);
+    return idx === -1 ? 0 : idx;
   })();
 
   const currentStep = DUMMY_STEPS[currentIndex];
 
+  // ========================================
+  // 백엔드 /brew/status 폴링 → currentStepKey 업데이트
+  // ========================================
   useEffect(() => {
-    const timer = setInterval(() => {
-      setProgressPercent((prev) => {
-        const next = prev + 2;
-        return next >= 100 ? 100 : next;
-      });
+    const interval = setInterval(async () => {
+      try {
+        const data = await fetchBrewStatus(); // { status: string }
+        const key = mapBackendStatusToStepKey(data.status);
+        setCurrentStepKey(key);
+      } catch (e) {
+        console.error("브루잉 상태 조회 실패", e);
+      }
+    }, 1000); // 1초마다 폴링
 
-      setCurrentWeight((prev) => {
-        const next = prev + targetWeight / 50;
-        return next >= targetWeight ? targetWeight : next;
-      });
-    }, 500);
-
-    return () => clearInterval(timer);
+    return () => clearInterval(interval);
   }, []);
 
+  // ========================================
+  // STEP에 따라 진행률 계산 (간단 매핑)
+  // ========================================
   useEffect(() => {
-    if (progressPercent >= 100) {
+    // STEP별 표시용 진행률 값
+    const progressByStep: Record<string, number> = {
+      READY: 5,
+      POUR_BEANS: 10,
+      BLOOMING: 30,
+      EXTRACT_1ST: 50,
+      EXTRACT_2ND: 75,
+      EXTRACT_3RD: 90,
+      COMPLETE: 100,
+    };
+
+    const p = progressByStep[currentStepKey] ?? 0;
+    setProgressPercent(p);
+
+    // 무게는 일단 진행률에 비례해서 간단히 계산 (나중에 실제 무게 센서 연동하면 교체)
+    const w = Math.round((targetWeight * p) / 100);
+    setCurrentWeight(w);
+  }, [currentStepKey]);
+
+  // ========================================
+  // COMPLETE 상태가 되면 몇 초 후 onFinish 호출
+  // ========================================
+  useEffect(() => {
+    if (currentStepKey === "COMPLETE") {
       const t = setTimeout(() => {
         onFinish();
       }, 3000);
       return () => clearTimeout(t);
     }
-  }, [progressPercent, onFinish]);
+  }, [currentStepKey, onFinish]);
 
   return (
     <div className="progress-screen">
       <header className="customer-header">
         <div className="logo">BaRo Coffee</div>
-        <div className="subtitle">STEP 3 · BREWING STATUS (DEMO)</div>
+        <div className="subtitle">STEP 3 · BREWING STATUS</div>
       </header>
 
       <main className="progress-main">
         <section className="progress-steps-card">
           <h1 className="section-title">현재 추출 진행 상황</h1>
           <p className="section-subtitle">
-            데모 모드에서 로봇이 레시피에 맞춰 추출한다고 가정하고 있습니다.
+            로봇의 상태에 따라 실시간으로 추출 단계를 표시합니다.
           </p>
 
           <div className="progress-step-list">
@@ -193,7 +239,7 @@ const ProgressScreen: React.FC<Props> = ({
 
           <div className="progress-weight-row">
             <div className="progress-weight-block">
-              <div className="progress-weight-label">현재 무게</div>
+              <div className="progress-weight-label">현재 무게 (추정)</div>
               <div className="progress-weight-value">
                 {Math.round(currentWeight)} g
               </div>
@@ -207,14 +253,14 @@ const ProgressScreen: React.FC<Props> = ({
           </div>
 
           <div className="progress-message">
-            {currentIndex < DUMMY_STEPS.length - 1
-              ? "데모 모드에서 단계에 맞춰 진행률과 무게가 자동으로 증가합니다."
+            {currentStepKey !== "COMPLETE"
+              ? "로봇 컨트롤러에서 전달되는 단계 정보를 기반으로 실시간으로 화면이 갱신됩니다."
               : "추출이 완료되었습니다. 잠시 후 안내 화면으로 전환됩니다."}
           </div>
 
           <div className="progress-hint">
-            실제 연동 시에는 로봇 컨트롤러와 무게 센서에서 전달되는{" "}
-            단계·무게·시간 정보를 기반으로 이 화면이 실시간 업데이트됩니다.
+            무게/시간은 현재 단순 추정치이며, 향후 무게 센서 및 타이머 데이터와 연동해
+            더욱 정확한 정보로 확장할 수 있습니다.
           </div>
         </section>
       </main>

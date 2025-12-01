@@ -146,3 +146,8 @@ export async function startBrewing(params: {
 
   return res.data;
 }
+
+export async function fetchBrewStatus(): Promise<{ status: string }> {
+  const res = await api.get<{ status: string }>("/brew/status");
+  return res.data;
+}

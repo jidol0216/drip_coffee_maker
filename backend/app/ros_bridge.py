@@ -3,9 +3,31 @@ from __future__ import annotations
 
 import subprocess
 from typing import List
+import threading
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
 
 from .schemas import PourStep
 
+_last_status: Optional[str] = None
+_started = False
+
+class BrewStatusNode(Node):
+    def __init__(self):
+        super().__init__("brew_status_bridge")
+        self.subscription = self.create_subscription(
+            String,
+            "/dsr01/brew_status",  # namespace 포함 최종 토픽
+            self.status_callback,
+            10,
+        )
+
+    def status_callback(self, msg: String):
+        global _last_status
+        _last_status = msg.data
+        self.get_logger().info(f"[BRIDGE] status={msg.data}")
 
 def build_ros_params_from_steps(steps: List[PourStep]) -> list[str]:
     """
@@ -74,3 +96,23 @@ def start_recipe_brew(steps: List[PourStep]) -> int:
     )
 
     return proc.pid
+
+def start_status_listener():
+    global _started
+    if _started:
+        return
+
+    def _spin():
+        rclpy.init()
+        node = BrewStatusNode()
+        rclpy.spin(node)
+        node.destroy_node()
+        rclpy.shutdown()
+
+    t = threading.Thread(target=_spin, daemon=True)
+    t.start()
+    _started = True
+
+
+def get_last_status() -> Optional[str]:
+    return _last_status
