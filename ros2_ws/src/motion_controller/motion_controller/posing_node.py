@@ -304,6 +304,35 @@ def dripping_position(node):
     )
     logger.info("[pose] Now at DRIPPING position")
 
+def shift_x_relative(dx_mm: float):
+    from DSR_ROBOT2 import (
+        movel,
+        posx,
+        DR_BASE,
+        DR_MV_MOD_REL,
+        DR_MV_RA_DUPLICATE,
+    )
+
+    """TCP 기준 X축으로 dx_mm 만큼 상대 이동 (mm). 0이면 패스."""
+    if abs(dx_mm) < 1e-3:
+        return
+
+    target = posx(
+        dx_mm,
+        0.0,
+        0.0,
+        0.0, 0.0, 0.0,
+    )
+
+    movel(
+        target,
+        vel=LIN_VEL,
+        acc=LIN_ACC,
+        ref=DR_BASE,
+        mod=DR_MV_MOD_REL,
+        ra=DR_MV_RA_DUPLICATE,
+    )
+
 
 def main(args=None):
     rclpy.init(args=args)
