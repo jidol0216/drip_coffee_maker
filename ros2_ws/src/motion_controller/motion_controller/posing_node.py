@@ -268,7 +268,7 @@ def port_grip_position(node, returning: bool = False):
 
 def dripping_position(node):
     """
-    현재 포트를 들고 START+Y+Z 위치에 있다고 가정하고,
+    현재 포트를 들고 START+Y 위치에 있다고 가정하고,
     드리퍼 상단 드리핑 위치로 이동.
     """
     from DSR_ROBOT2 import (
@@ -284,7 +284,7 @@ def dripping_position(node):
     OFFSET_Z_PLUS = posx(0.0, 0.0, 200.0, 0.0, 0.0, 0.0)
     OFFSET_X_PLUS_100 = posx(100.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
-    # 3) 위로 150mm 들어 올리기
+    # 위로 150mm 들어 올리기
     logger.info("[pose] -> +Z 150mm")
     movel(
         OFFSET_Z_PLUS,
