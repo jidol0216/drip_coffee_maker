@@ -280,7 +280,7 @@ def dripping_position(node):
     logger = node.get_logger()
 
     OFFSET_Z_PLUS = posx(0.0, 0.0, 220.0, 0.0, 0.0, 0.0)
-    OFFSET_X_PLUS = posx(120.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    OFFSET_X_PLUS = posx(115.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
     # 위로 220mm 들어 올리기
     logger.info("[pose] -> +Z 220mm")
@@ -339,13 +339,13 @@ def dripper_grip_position(node, returning: bool = False):
     # 상대 이동량 (상대 좌표, posx)
     GRIP_START_POSX = posx(0.0, 40.0, 0.0, 0.0, 0.0, 0.0) # Y축 +40mm (접근용)
     LIFT_UP_50MM_Z = posx(0.0, 0.0, 50.0, 0.0, 0.0, 0.0)    # Z축 +50mm (상승)
-    MOVE_DOWN_150MM_X_Y = posx(-150.0, -150.0, 0.0, 0.0, 0.0, 0.0) # X축 -150mm, Y축 -1500mm (하강)    
+    MOVE_DOWN_150MM_X_Y = posx(-155.0, -145.0, 0.0, 0.0, 0.0, 0.0) # X축 -150mm, Y축 -1500mm (하강)    
     DROP_DOWN_130MM_Z = posx(0.0, 0.0, -130.0, 0.0, 0.0, 0.0) # Z축 -130mm (하강 - 지면까지)
     DROP_SAFE_50MM_Y = posx(0.0, -50.0, 0.0, 0.0, 0.0, 0.0) # Y축 -50mm (안전거리 확보용)
     DROP_SAFE_2_50MM_Y = posx(0.0, 50.0, 0.0, 0.0, 0.0, 0.0) # Y축 -50mm (안전거리 확보용)   
     GRIP_START_2_POSX = posx(0.0, -40.0, 0.0, 0.0, 0.0, 0.0) # Y축 -40mm (접근용)
     LIFT_DOWN_50MM_Z = posx(0.0, 0.0, -50.0, 0.0, 0.0, 0.0)    # Z축 -50mm (하강)
-    MOVE_UP_150MM_X_Y = posx(150.0, 150.0, 0.0, 0.0, 0.0, 0.0) # X축 150mm, Y축 150mm (상승)    
+    MOVE_UP_150MM_X_Y = posx(160.0, 150.0, 0.0, 0.0, 0.0, 0.0) # X축 150mm, Y축 150mm (상승)    
     DROP_UP_130MM_Z = posx(0.0, 0.0, 130.0, 0.0, 0.0, 0.0) # Z축 130mm (지면에서 + 상승)
     
     # ====== 2. 로봇 동작 시퀀스 (Bool 값으로 분기) ======
@@ -556,6 +556,8 @@ def main(args=None):
 
     logger.info("=== Posing Node Test START ===")
 
+    dripper_grip_position(node, returning=True)
+
     # 1. 커피가루 컨테이너 픽업 -> 쏟기 -> 반납
     logger.info("[TEST] Grounds: pickup -> pour -> return")
 
@@ -575,8 +577,7 @@ def main(args=None):
     # 3. 드립퍼 픽업 -> 랜딩 위치 -> 반납
     logger.info("[TEST] Custom Grip and Drop sequence (Bool)")
     
-    # dripper_grip_position(node, returning=False) 
-    dripper_grip_position(node, returning=True)
+    dripper_grip_position(node, returning=False)
 
     logger.info("=== Posing Node Test DONE ===")
 
