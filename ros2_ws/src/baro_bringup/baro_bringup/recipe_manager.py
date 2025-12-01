@@ -6,6 +6,7 @@ from std_msgs.msg import String
 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
 
 import DR_init
 
@@ -88,7 +89,12 @@ class RecipeManager:
         self.logger = node.get_logger()
 
         # 상태 퍼블리셔
-        self.status_pub = node.create_publisher(String, "brew_status", 10)
+        qos = QoSProfile(
+            depth=10,
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+        )
+        self.status_pub = node.create_publisher(String, "brew_status", qos)
         self.current_step_index = 0
 
         from baro_utils.go_home import move_to_home
@@ -200,12 +206,63 @@ class RecipeManager:
 
         return circle_radius, circle_speed_mode, tilt_start_deg, tilt_end_deg, tilt_time
 
+    def blooming(self):
+        from motion_controller.posing_node import shift_x_relative
+
+        self.logger.info("[STEP] Blooming: 40ml, medium")
+        self.publish_status("blooming", step_idx=0)
+
+        blooming_step = PourStep(
+            water=40,
+            speed="medium",
+            circle_size="medium",
+            circle_speed="medium",
+        )
+
+        (
+            bloom_circle_radius,
+            bloom_circle_speed_mode,
+            bloom_tilt_start_deg,
+            bloom_tilt_end_deg,
+            bloom_tilt_time,
+        ) = self.step_to_motion_params(blooming_step, prev_tilt_end_deg=0.0)
+
+        bloom_tilt_delta = bloom_tilt_end_deg - bloom_tilt_start_deg
+        bloom_dx = X_COMP_SIGN * X_COMP_PER_DEG * bloom_tilt_delta
+
+        self.logger.info(
+            f"[BLOOMING] tilt {bloom_tilt_start_deg:.1f}→{bloom_tilt_end_deg:.1f} "
+            f"(Δ={bloom_tilt_delta:.1f}) -> X 보정 dx={bloom_dx:.1f}mm"
+        )
+
+        shift_x_relative(bloom_dx)
+
+        self.pour_over(
+            node=self.node,
+            circle_radius=bloom_circle_radius,
+            circle_speed_mode=bloom_circle_speed_mode,
+            tilt_start_deg=bloom_tilt_start_deg,
+            tilt_end_deg=bloom_tilt_end_deg,
+            tilt_time=bloom_tilt_time,
+        )
+
+        self.hold_horizontally(self.node, bloom_tilt_end_deg)
+        self.logger.info(f"[BLOOMING] hold at {bloom_tilt_end_deg:.1f} deg")
+
+        time.sleep(10.0)
+
+        shift_x_relative(-bloom_dx)
+
+        return bloom_tilt_end_deg
+
     # -------------------------
     # 실제 레시피 실행 로직
     # -------------------------
 
     def run_recipe(self, steps: List[PourStep]):
         from motion_controller.posing_node import shift_x_relative
+
+        time.sleep(1.0)
 
         if not steps:
             self.logger.error("레시피 스텝이 비어 있습니다. 중단합니다.")
@@ -221,10 +278,10 @@ class RecipeManager:
 
         # 0. 초기 셋업 -> 드리퍼 올리기
         self.logger.info("=== RecipeManager: 초기 셋업 시작 ===")
-        self.publish_status("preparing")
         self.setup_gripper(self.node)
         if self.is_gripper_closed():
             self.open_gripper()
+        self.publish_status("preparing")
         self.move_to_home(self.node)
         self.dripper_grip_position(self.node, returning=True)
 
@@ -242,9 +299,11 @@ class RecipeManager:
         self.close_gripper()
         self.dripping_position(self.node)
 
-        # 3. 레시피 스텝 순차 실행 (1차, 2차, 3차)
+        # 3. 블루밍 단계
+        prev_tilt_end_deg = self.blooming()
+
+        # 4. 레시피 스텝 순차 실행 (1차, 2차, 3차)
         self.logger.info("=== Recipe pouring START ===")
-        prev_tilt_end_deg = 0.0
 
         for idx, step in enumerate(steps, start=1):
             self.logger.info(f"[EXTRACT {idx}] Start")
@@ -292,18 +351,20 @@ class RecipeManager:
 
         self.logger.info("=== Recipe pouring DONE ===")
 
-        # 4. 포트 반납 & 홈 복귀
+        # 5. 포트 반납 & 홈 복귀
         self.logger.info("[STEP] Drip pot: return & move home")
         self.port_grip_position(self.node, returning=True)
         self.open_gripper()
 
-        # 5. 드리퍼 내려놓기
+        # 6. 드리퍼 내려놓기
         self.dripper_grip_position(self.node, returning=False)
 
         self.move_to_home(self.node)
 
         self.logger.info("=== RecipeManager: 전체 레시피 수행 완료 ===")
         self.publish_status("done")
+        time.sleep(2.0)
+        self.publish_status("ready")
 
 
 # =============================

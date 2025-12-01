@@ -189,7 +189,7 @@ def port_grip_position(node, returning: bool = False):
 
     logger = node.get_logger()
 
-    PORT_START_POSX = posx(442.25, -67.36, 200.0, 90.16, 94.27, -179.70)
+    PORT_START_POSX = posx(432.25, -67.36, 200.0, 90.16, 94.27, -179.70)
 
     OFFSET_Y_PLUS = posx(0.0, 50.0, 0.0, 0.0, 0.0, 0.0)
     OFFSET_Y_MINUS = posx(0.0, -50.0, 0.0, 0.0, 0.0, 0.0)
@@ -556,30 +556,30 @@ def main(args=None):
 
     logger.info("=== Posing Node Test START ===")
 
-    dripper_grip_position(node, returning=True)
+    # dripper_grip_position(node, returning=True)
 
     # 1. 커피가루 컨테이너 픽업 -> 쏟기 -> 반납
     logger.info("[TEST] Grounds: pickup -> pour -> return")
 
     grounds_grip_position(node, returning=False)
-    close_gripper()
-    grounds_pour_position(node)
-    grounds_grip_position(node, returning=True)
+    # close_gripper()
+    # grounds_pour_position(node)
+    # grounds_grip_position(node, returning=True)
 
-    # 2. 드립포트 픽업 -> 드리핑 위치 -> 반납
-    logger.info("[TEST] Port: pickup -> dripping -> return")
+    # # 2. 드립포트 픽업 -> 드리핑 위치 -> 반납
+    # logger.info("[TEST] Port: pickup -> dripping -> return")
 
-    port_grip_position(node, returning=False)
-    close_gripper()
-    dripping_position(node)
-    port_grip_position(node, returning=True)
+    # port_grip_position(node, returning=False)
+    # close_gripper()
+    # dripping_position(node)
+    # port_grip_position(node, returning=True)
 
-    # 3. 드립퍼 픽업 -> 랜딩 위치 -> 반납
-    logger.info("[TEST] Custom Grip and Drop sequence (Bool)")
+    # # 3. 드립퍼 픽업 -> 랜딩 위치 -> 반납
+    # logger.info("[TEST] Custom Grip and Drop sequence (Bool)")
     
-    dripper_grip_position(node, returning=False)
+    # dripper_grip_position(node, returning=False)
 
-    logger.info("=== Posing Node Test DONE ===")
+    # logger.info("=== Posing Node Test DONE ===")
 
     rclpy.shutdown()
 
