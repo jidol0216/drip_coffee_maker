@@ -6,8 +6,12 @@ router = APIRouter()
 @router.websocket("/status")
 async def brew_status(ws: WebSocket):
     await ws.accept()
-    while True:
-        # TODO: 실제 값은 ROS2에서 받아와야 함
-        dummy = {"status": "brewing", "time_left": 45}  
-        await ws.send_json(dummy)
+    remaining = 60  # 예시 60초 brewing
+
+    while remaining >= 0:
+        await ws.send_json({
+            "status": "brewing" if remaining > 0 else "done",
+            "time_left": remaining
+        })
         await asyncio.sleep(1)
+        remaining -= 1

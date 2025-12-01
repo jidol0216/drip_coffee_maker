@@ -5,13 +5,11 @@ from app import models, schemas
 
 router = APIRouter()
 
-@router.get("")
-@router.get("/")
+@router.get("", response_model=list[schemas.RecipeOut])
 def get_recipes(db: Session = Depends(get_db)):
     return db.query(models.Recipe).all()
 
-@router.post("")
-@router.post("/")
+@router.post("", response_model=schemas.RecipeOut)
 def create_recipe(recipe: schemas.RecipeCreate, db: Session = Depends(get_db)):
     new_recipe = models.Recipe(**recipe.dict())
     db.add(new_recipe)

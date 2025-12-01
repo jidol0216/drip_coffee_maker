@@ -1,23 +1,66 @@
-# app/schemas.py
+from typing import List, Optional
 from pydantic import BaseModel
 
-class RecipeBase(BaseModel):
+
+# ===========================
+# Bean Schema
+# ===========================
+
+class BeanBase(BaseModel):
     name: str
-    water_amount: int
-    pour_speed1: str          # Slow | Medium | Fast
-    circle_size1: str         # Small | Medium | Large
-    circle_speed1: str        # Slow | Medium | Fast
-    pour_speed2: str          # Slow | Medium | Fast
-    circle_size2: str         # Small | Medium | Large
-    circle_speed2: str        # Slow | Medium | Fast
-    pour_speed3: str          # Slow | Medium | Fast
-    circle_size3: str         # Small | Medium | Large
-    circle_speed3: str        # Slow | Medium | Fast
+    origin: str
+    tasting_note: str
+    image_key: str
+    acidity: str
+    body: str
+    roast: str
+    description: str
+    recommended_recipe: str
+
+
+class BeanCreate(BeanBase):
+    pass
+
+
+class BeanRead(BeanBase):
+    id: int
+
+    class Config:
+        from_attributes = True   # Pydantic v2
+
+
+# ===========================
+# Pouring Step Schema
+# ===========================
+
+class PourStep(BaseModel):
+    water: str
+    speed: str
+    circleSize: str
+    circleSpeed: str
+
+
+# ===========================
+# Recipe Schema
+# ===========================
+
+class RecipeBase(BaseModel):
+    bean_id: int                       
+    name: str
+    subtitle: str
+    description: str
+    process: str
+    flavor_tip: str
+    image_key: str
+    steps: Optional[List[PourStep]] = None
+
 
 class RecipeCreate(RecipeBase):
     pass
 
-class RecipeOut(RecipeBase):
+
+class RecipeRead(RecipeBase):
     id: int
+
     class Config:
-        orm_mode = True
+        from_attributes = True
