@@ -286,7 +286,7 @@ def dripping_position(node):
     logger = node.get_logger()
 
     OFFSET_Z_PLUS = posx(0.0, 0.0, 220.0, 0.0, 0.0, 0.0)
-    DRIPPING_POSITION = posx(566.10, 50.81, 413.46, 86.58, 93.14, 177.64)
+    DRIPPING_POSITION = posx(566.10, 46.81, 413.46, 86.58, 93.14, 177.64)
 
      # z축 220mm 들기
     logger.info("[pose] -> +Z 220mm")

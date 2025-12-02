@@ -278,18 +278,18 @@ class RecipeManager:
                 "현재 구현은 3차 추출을 기준으로 동작합니다."
             )
 
-        self.publish_status("ready")
 
         # 0. 초기 셋업 -> 드리퍼 올리기
         self.logger.info("=== RecipeManager: 초기 셋업 시작 ===")
         self.setup_gripper(self.node)
         if self.is_gripper_closed():
             self.open_gripper()
-        self.publish_status("preparing")
         self.move_to_home(self.node)
+        self.publish_status("ready")
         self.dripper_grip_position(self.node, returning=True)
 
         # 1. 커피가루 컨테이너 픽업 -> 쏟기 -> 반납
+        self.publish_status("preparing")
         self.logger.info("[STEP] Grounds: pickup -> pour -> return")
         self.grounds_grip_position(self.node, returning=False)
         self.grounds_pour_position(self.node)
@@ -364,8 +364,6 @@ class RecipeManager:
 
         self.logger.info("=== RecipeManager: 전체 레시피 수행 완료 ===")
         self.publish_status("done")
-        time.sleep(2.0)
-        self.publish_status("ready")
 
 
 # =============================
