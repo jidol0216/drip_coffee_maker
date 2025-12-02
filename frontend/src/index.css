@@ -1,68 +1,693 @@
+/* 기본 배경 & 루트 */
+
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Pretendard",
+    "Noto Sans KR", sans-serif;
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
+  background: radial-gradient(circle at top, #1b1b24 0, #050509 55%);
+  color: #f8f5ee;
+}
+
+#root {
   min-height: 100vh;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+.app-root {
+  min-height: 100vh;
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
+/* 공통 레이아웃 */
+
+.screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 40px 64px;
+  box-sizing: border-box;
+}
+
+.screen-inner {
+  width: 1280px;
+  max-width: 100%;
+}
+
+.screen-header {
+  margin-bottom: 32px;
+}
+
+.brand-title {
+  font-size: 20px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.brand-subtitle {
+  margin-top: 4px;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.7);
+}
+
+/* 공통 타이틀 */
+
+.section-title {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.section-subtitle {
+  font-size: 13px;
+  color: rgba(248, 243, 233, 0.75);
+  margin-bottom: 20px;
+}
+
+/* 버튼 공통 */
+
+.primary-button {
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: none;
   cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: radial-gradient(circle at top, #ffd6a5, #c78544);
+  color: #181313;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+.secondary-button {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 165, 0.5);
+  cursor: pointer;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: transparent;
+  color: #f7f3ea;
+}
+
+/* ---------- Welcome 화면 ---------- */
+
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.welcome-panel {
+  max-width: 460px;
+  width: 100%;
+  padding: 40px 36px 32px;
+  border-radius: 28px;
+  background: radial-gradient(
+    circle at top center,
+    rgba(255, 214, 165, 0.22) 0%,
+    #111118 55%
+  );
+  box-shadow: 0 0 0 1px rgba(255, 214, 165, 0.15),
+    0 24px 60px rgba(0, 0, 0, 0.7);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.welcome-logo {
+  font-size: 20px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.welcome-subtitle {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  margin-bottom: 24px;
+}
+
+.welcome-message-main {
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+
+.welcome-message-sub {
+  font-size: 13px;
+  line-height: 1.6;
+  opacity: 0.86;
+  margin-bottom: 20px;
+}
+
+.welcome-touch-hint {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  opacity: 0.7;
+}
+
+/* ---------- Bean 선택 화면 ---------- */
+
+.content-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.2fr);
+  gap: 28px;
+}
+
+.bean-section {
+  padding-right: 4px;
+}
+
+/* 그리드 */
+
+.bean-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.bean-card {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  background: radial-gradient(circle at top left, #25252f 0, #111118 60%);
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.bean-card--selected {
+  border-color: rgba(255, 214, 165, 0.8);
+  box-shadow: 0 0 0 1px rgba(255, 214, 165, 0.3),
+    0 18px 40px rgba(0, 0, 0, 0.8);
+}
+
+.bean-card__image-wrapper {
+  width: 100%;
+  height: 140px;
+  overflow: hidden;
+}
+
+.bean-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bean-card__text {
+  padding: 10px 12px 10px;
+}
+
+.bean-card__name-ko {
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+
+.bean-card__name-en {
+  font-size: 11px;
+  color: rgba(248, 243, 233, 0.7);
+  margin-bottom: 4px;
+}
+
+.bean-card__tasting {
+  font-size: 11px;
+  color: rgba(248, 243, 233, 0.8);
+}
+
+/* 오른쪽 선택 정보 */
+
+.selection-panel {
+  display: flex;
+  align-items: stretch;
+}
+
+.selection-panel-inner {
+  border-radius: 26px;
+  padding: 28px 24px 24px;
+  background: radial-gradient(
+    circle at top,
+    rgba(0, 0, 0, 0.8) 0,
+    #050509 55%
+  );
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+  width: 100%;
+}
+
+.selection-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.7);
+  margin-bottom: 10px;
+}
+
+.selection-name {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.selection-sub {
+  font-size: 12px;
+  color: rgba(248, 243, 233, 0.8);
+  margin-bottom: 18px;
+}
+
+.selection-desc p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 0 0 10px;
+  color: rgba(248, 243, 233, 0.9);
+}
+
+.selection-desc p:last-child {
+  margin-bottom: 16px;
+}
+
+/* ---------- Recipe 선택 화면 ---------- */
+
+.recipe-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.7fr);
+  gap: 28px;
+}
+
+.recipe-list-items {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recipe-item {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 214, 165, 0.3);
+  background: radial-gradient(
+    circle at top left,
+    rgba(255, 214, 165, 0.1),
+    #15151f
+  );
+  color: #f6f3ea;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recipe-item--active {
+  border-color: rgba(255, 214, 165, 0.9);
+  background: radial-gradient(
+    circle at top left,
+    rgba(255, 214, 165, 0.3),
+    #191926
+  );
+}
+
+.recipe-item__name {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.recipe-item__tagline {
+  font-size: 12px;
+  color: rgba(248, 243, 233, 0.8);
+}
+
+/* 상세 */
+
+.recipe-detail {
+  border-radius: 24px;
+  padding: 18px 18px 20px;
+  background: radial-gradient(
+    circle at top,
+    rgba(255, 214, 165, 0.14),
+    #0c0c14
+  );
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.recipe-photo-wrapper {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  height: 260px;
+}
+
+.recipe-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.recipe-photo-badge {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.6);
+  color: #f7f3ea;
+}
+
+.recipe-detail-body {
+  padding: 6px 4px 2px;
+}
+
+.recipe-detail-label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.7);
+  margin-bottom: 8px;
+}
+
+.recipe-detail-title {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.recipe-detail-tagline {
+  font-size: 12px;
+  color: rgba(248, 243, 233, 0.85);
+  margin-bottom: 14px;
+}
+
+.recipe-detail-section {
+  margin-bottom: 10px;
+}
+
+.recipe-detail-section h3 {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.recipe-detail-section p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(248, 243, 233, 0.9);
+}
+
+.recipe-steps {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.recipe-steps li {
+  font-size: 12px;
+  line-height: 1.7;
+  margin-bottom: 3px;
+}
+
+.recipe-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* ---------- Admin Screen ---------- */
+
+.admin-hotspot {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  width: 80px;
+  height: 40px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 30;
+}
+
+/* 디버깅용 */
+/* .admin-hotspot {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+} */
+
+.admin-screen {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top, rgba(0, 0, 0, 0.85) 0, #050509 55%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+
+.admin-panel {
+  width: 960px;
+  max-width: 96vw;
+  max-height: 90vh;
+  padding: 28px 28px 24px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #14141d, #080811);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-logo {
+  font-size: 16px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f6f3ea;
+}
+
+.admin-subtitle {
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.62);
+}
+
+.admin-close-button {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 165, 0.35);
+  background: radial-gradient(
+    circle at top,
+    rgba(255, 214, 165, 0.2),
+    #14141d
+  );
+  color: #f7f3ea;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+}
+
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-sidebar-item {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 214, 165, 0.2);
+  background: radial-gradient(
+    circle at top left,
+    rgba(255, 214, 165, 0.12),
+    #111119
+  );
+  color: #f6f3ea;
+  font-size: 13px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.admin-sidebar-item--active {
+  border-color: rgba(255, 214, 165, 0.7);
+  background: radial-gradient(
+    circle at top left,
+    rgba(255, 214, 165, 0.25),
+    #151521
+  );
+}
+
+.admin-sidebar-item--disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.admin-sidebar-item-badge,
+.admin-sidebar-item-tag {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 165, 0.45);
+}
+
+.admin-sidebar-item-tag {
+  border-style: dashed;
+}
+
+.admin-content {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: radial-gradient(
+    circle at top,
+    rgba(255, 214, 165, 0.14),
+    #0c0c14
+  );
+  overflow: auto;
+}
+
+.admin-section-title {
+  font-size: 18px;
+  color: #f7f3ea;
+  margin-bottom: 6px;
+}
+
+.admin-section-desc {
+  font-size: 12px;
+  color: rgba(248, 243, 233, 0.8);
+  margin-bottom: 18px;
+  line-height: 1.7;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-label {
+  font-size: 13px;
+  color: #f7f3ea;
+}
+
+.admin-label-hint {
+  margin-left: 6px;
+  font-size: 11px;
+  color: rgba(248, 243, 233, 0.6);
+}
+
+.admin-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 214, 165, 0.4);
+  background: rgba(4, 4, 10, 0.8);
+  color: #f7f3ea;
+  font-size: 13px;
+}
+
+.admin-input--number {
+  max-width: 120px;
+  text-align: right;
+}
+
+.admin-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-inline-unit {
+  font-size: 12px;
+  color: rgba(248, 243, 233, 0.7);
+}
+
+.admin-hint {
+  font-size: 11px;
+  color: rgba(248, 243, 233, 0.6);
+}
+
+.admin-segment {
+  display: inline-flex;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 165, 0.4);
+  overflow: hidden;
+}
+
+.admin-segment-option {
+  padding: 6px 12px;
+  font-size: 11px;
+  color: rgba(248, 243, 233, 0.75);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.admin-segment-option--active {
+  background: radial-gradient(circle at top, rgba(255, 214, 165, 0.8), #a97445);
+  color: #111118;
+}
+
+.admin-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.admin-primary-button {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: radial-gradient(circle at top, #ffd6a5, #c78544);
+  color: #181313;
+}
+
+.admin-form-note {
+  font-size: 11px;
+  color: rgba(248, 243, 233, 0.6);
+}
+
+.admin-comingsoon {
+  font-size: 13px;
+  color: rgba(248, 243, 233, 0.8);
+  line-height: 1.8;
 }

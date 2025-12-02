@@ -97,3 +97,8 @@ secrets/
 # External dependencies
 ############################
 ros2_ws/src/doosan-robot2
+
+############################
+# Backend
+############################
+*.db
