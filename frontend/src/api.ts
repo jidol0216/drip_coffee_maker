@@ -149,3 +149,8 @@ export async function fetchBrewStatus(): Promise<{ status: string }> {
   const res = await api.get<{ status: string }>("/api/brew/status");
   return res.data;
 }
+
+export async function fetchWeight() {
+  const res = await fetch("http://localhost:8000/weight");
+  return res.json();   // { g: number }
+}
