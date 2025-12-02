@@ -277,6 +277,7 @@ class RecipeManager:
                 f"레시피 스텝 개수가 3이 아닙니다 (len={len(steps)}). "
                 "현재 구현은 3차 추출을 기준으로 동작합니다."
             )
+        self.publish_status("ready")
 
 
         # 0. 초기 셋업 -> 드리퍼 올리기

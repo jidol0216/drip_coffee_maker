@@ -7,6 +7,7 @@ import json
 from .database import Base, engine, get_db
 from . import models, schemas, ros_bridge
 from app.ros.ros_runner import start_ros_system
+import app.ros.ros_interface as ros_if
 from . import models, schemas
 from . import ros_bridge
 
@@ -194,3 +195,7 @@ def brew_status():
     if status is None:
         return {"status": "idle"}
     return {"status": status}
+
+@app.get("/weight")
+def get_weight():
+    return {"latest_weight": ros_if.latest_weight}

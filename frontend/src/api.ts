@@ -150,7 +150,10 @@ export async function fetchBrewStatus(): Promise<{ status: string }> {
   return res.data;
 }
 
-export async function fetchWeight() {
-  const res = await fetch("http://localhost:8000/weight");
-  return res.json();   // { g: number }
+export async function fetchCurrentWeight(): Promise<number | null> {
+  const res = await api.get<{ latest_weight: number }>("/api/weight");
+
+  const w = res.data.latest_weight;
+
+  return typeof w === "number" ? w : null;
 }
