@@ -1,42 +1,1153 @@
+/* 전체 기본 설정 */
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Pretendard",
+    "Noto Sans KR", sans-serif;
+  color: #f8f3e9;
+  background: #050506;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at top left, #22232b 0, #050506 55%);
+  color: #f8f3e9;
+}
+
 #root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* 앱 루트 */
+
+.app-root {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  background: radial-gradient(circle at top left, #22232b 0, #050506 55%);
+  color: #f8f3e9;
+}
+
+/* 숨겨진 Admin 터치 영역 (오른쪽 위 작은 히트존) */
+
+.admin-hit-area {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 80px;
+  height: 80px;
+  background: transparent;
+  border: none;
+  cursor: default;
+  z-index: 50;
+}
+
+/* 공통 헤더 */
+
+.customer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 32px 64px 16px;
 }
 
 .logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+  font-size: 24px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
+.subtitle {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.7);
+}
+
+/* 섹션 타이틀 */
+
+.section-title {
+  font-size: 22px;
+  margin: 0 0 8px;
+}
+
+.section-subtitle {
+  margin: 0 0 24px;
+  font-size: 13px;
+  color: rgba(248, 243, 233, 0.7);
+}
+
+/* ---------- Welcome 화면 ---------- */
+
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+/* 카드 자체 */
+.welcome-panel {
+  max-width: 460px;
+  width: 100%;
+  padding: 40px 36px 32px;
+  border-radius: 28px;
+
+  background: radial-gradient(
+    circle at top center,
+    rgba(255, 214, 165, 0.22) 0%,
+    #111118 55%
+  );
+
+  box-shadow:
+    0 0 0 1px rgba(255, 214, 165, 0.15),
+    0 24px 60px rgba(0, 0, 0, 0.7);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+/* App.tsx 에서 사용하는 클래스들 -------------------- */
+
+.welcome-logo-main {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.welcome-logo-sub {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.78);
+  margin-bottom: 18px;
+}
+
+.welcome-divider {
+  width: 56px;
+  height: 1px;
+  margin-bottom: 18px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 214, 165, 0),
+    rgba(255, 214, 165, 0.9),
+    rgba(255, 214, 165, 0)
+  );
+}
+
+.welcome-copy {
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-line;
+  color: rgba(248, 243, 233, 0.92);
+  margin-bottom: 18px;
+}
+
+.welcome-hint {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.7);
+}
+
+/* ---------- Bean 선택 화면 ---------- */
+
+.customer-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.customer-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 2.1fr 1.3fr;
+  gap: 32px;
+  padding: 0 64px 40px;
+}
+
+/* 왼쪽: 원두 그리드 */
+
+.beans-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.bean-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* 원두 카드 */
+
+.bean-card {
+  position: relative;
+  border-radius: 18px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  background: radial-gradient(circle at top left, #2a2b33 0, #13131a 60%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out,
+    border-color 0.12s ease-out;
+}
+
+.bean-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+
+.bean-card--selected {
+  border-color: rgba(226, 187, 132, 0.9);
+  box-shadow: 0 0 0 1px rgba(226, 187, 132, 0.6),
+    0 18px 40px rgba(0, 0, 0, 0.9);
+}
+
+/* 카드 이미지 영역 */
+
+.bean-card__image-wrapper {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.bean-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 카드 텍스트 영역 */
+
+.bean-card__info {
+  padding: 12px 14px 16px;
+}
+
+.bean-card__name {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.bean-card__origin {
+  font-size: 11px;
+  color: rgba(248, 243, 233, 0.7);
+}
+
+.bean-card__note {
+  margin-top: 4px;
+  font-size: 11px;
+  color: rgba(248, 243, 233, 0.75);
+}
+
+/* 오른쪽: 선택된 원두 정보 */
+
+.selection-info {
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at top left, #20212a 0, #09090f 60%);
+  border-radius: 24px;
+  padding: 24px 24px 20px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+}
+
+.selection-body {
+  flex: 1;
+}
+
+.selection-label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.6);
+  margin-bottom: 8px;
+}
+
+.selection-name {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.selection-note {
+  font-size: 13px;
+  color: rgba(248, 243, 233, 0.75);
+  margin-bottom: 12px;
+}
+
+.selection-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.selection-tag {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(248, 243, 233, 0.06);
+  border: 1px solid rgba(248, 243, 233, 0.08);
+}
+
+.selection-description {
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-line;
+  color: rgba(248, 243, 233, 0.9);
+  margin-bottom: 18px;
+}
+
+.selection-recipe-title {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  color: rgba(248, 243, 233, 0.7);
+}
+
+.selection-recipe-text {
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-line;
+  color: rgba(248, 243, 233, 0.9);
+}
+
+.selection-placeholder {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(248, 243, 233, 0.7);
+  white-space: pre-line;
+}
+
+/* 다음 단계 버튼 */
+
+.next-button {
+  margin-top: 24px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #e4bc82, #bf8d55);
+  color: #1b1510;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.85);
+}
+
+.next-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* ---------- 레시피 선택 화면 ---------- */
+
+.recipe-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.recipe-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.5fr 1.8fr;
+  gap: 32px;
+  padding: 0 64px 40px;
+}
+
+/* 왼쪽 레시피 목록 */
+
+.recipe-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recipe-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.recipe-card {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: radial-gradient(circle at top left, #262730 0, #111118 60%);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease-out, box-shadow 0.12s ease-out,
+    background 0.12s ease-out;
+}
+
+.recipe-card__name {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.recipe-card__subtitle {
+  font-size: 12px;
+  color: rgba(248, 243, 233, 0.75);
+}
+
+.recipe-card--selected {
+  border-color: rgba(226, 187, 132, 0.9);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.9);
+  background: radial-gradient(circle at top left, #383944 0, #181821 60%);
+}
+
+/* 레시피 하단 버튼 */
+
+.recipe-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 12px;
+}
+
+.secondary-button,
+.primary-button {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.secondary-button {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(248, 243, 233, 0.85);
+}
+
+.primary-button {
+  background: linear-gradient(135deg, #e4bc82, #bf8d55);
+  color: #1b1510;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.85);
+}
+
+.primary-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* 오른쪽 레시피 상세 */
+
+.recipe-detail {
+  background: radial-gradient(circle at top left, #20212a 0, #09090f 60%);
+  border-radius: 24px;
+  padding: 22px 24px 20px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9);
+  display: flex;
+}
+
+.recipe-detail-placeholder {
+  margin: auto;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(248, 243, 233, 0.75);
+  white-space: pre-line;
+}
+
+/* 레시피 상세 컨텐츠 */
+
+.recipe-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.recipe-detail-image-wrapper {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  margin-bottom: 12px;
+
+  /* 사진이 들어갈 '칸'을 16:9 비율로 고정 */
+  aspect-ratio: 16 / 9;
+}
+
+/* 이 안에 들어가는 레시피 1, 2, 3 사진 공통 스타일 */
+.recipe-detail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;   /* 칸을 꽉 채우되 비율 유지, 바깥 부분은 살짝 크롭 */
+  display: block;
+}
+
+
+.recipe-detail-chip {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #f8f3e9;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.recipe-detail-name {
+  font-size: 22px;
+  font-weight: 600;
+  color: #f8f3e9;
+  margin-bottom: 4px;
+}
+
+.recipe-detail-subtitle {
+  font-size: 14px;
+  color: rgba(248, 243, 233, 0.7);
+  margin-bottom: 12px;
+}
+
+.recipe-detail-block {
+  margin-bottom: 20px;
+}
+
+.recipe-detail-title {
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.7);
+  margin-bottom: 6px;
+}
+
+.recipe-detail-text {
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-line;
+  color: rgba(248, 243, 233, 0.9);
+}
+
+/* ---------- Progress(진행 상황) 화면 ---------- */
+
+.progress-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.3fr 1.7fr;
+  gap: 32px;
+  padding: 0 64px 40px;
+}
+
+/* 왼쪽: 단계 카드 */
+
+.progress-steps-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-step-list {
+  margin-top: 12px;
+  margin-bottom: 28px;
+}
+
+.progress-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.progress-step__indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid rgba(248, 243, 233, 0.35);
+  margin-top: 4px;
+}
+
+.progress-step__content {
+  flex: 1;
+}
+
+.progress-step__label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.progress-step__desc {
+  font-size: 12px;
+  color: rgba(248, 243, 233, 0.7);
+}
+
+.progress-step--done .progress-step__indicator {
+  background: #e4bc82;
+  border-color: #e4bc82;
+}
+
+.progress-step--done .progress-step__label {
+  color: rgba(248, 243, 233, 0.9);
+}
+
+.progress-step--current .progress-step__indicator {
+  background: #e4bc82;
+  border-color: #e4bc82;
+  box-shadow: 0 0 0 4px rgba(228, 188, 130, 0.35);
+}
+
+.progress-step--current .progress-step__label {
+  color: #e4bc82;
+}
+
+/* 진행 화면 하단 버튼 */
+
+.progress-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 12px;
+}
+
+/* 오른쪽: 상세 카드 */
+
+.progress-detail-card {
+  background: radial-gradient(circle at top left, #20212a 0, #09090f 60%);
+  border-radius: 24px;
+  padding: 24px 24px 20px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-detail-header {
+  margin-bottom: 18px;
+}
+
+.progress-detail-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.progress-detail-subtitle {
+  font-size: 13px;
+  color: rgba(248, 243, 233, 0.7);
+}
+
+/* 진행 바 */
+
+.progress-bar-wrapper {
+  margin-bottom: 18px;
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(248, 243, 233, 0.08);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e4bc82, #bf8d55);
+  transition: width 0.25s ease-out;
+}
+
+.progress-bar-text {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(248, 243, 233, 0.8);
+}
+
+/* 무게 정보 */
+
+.progress-weight-row {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+
+.progress-weight-block {
+  flex: 1;
+}
+
+.progress-weight-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.7);
+  margin-bottom: 4px;
+}
+
+.progress-weight-value {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* 텍스트 */
+
+.progress-message {
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(248, 243, 233, 0.9);
+  margin-bottom: 12px;
+}
+
+.progress-hint {
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(248, 243, 233, 0.6);
+}
+
+/* ---------- End 화면 ---------- */
+
+.end-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at top left, #22232b 0, #050506 55%);
+  z-index: 20;
+}
+
+.end-panel {
+  max-width: 420px;
+  width: 100%;
+  padding: 36px 32px 28px;
+  border-radius: 28px;
+  background: radial-gradient(
+    circle at top center,
+    rgba(255, 214, 165, 0.18) 0%,
+    #111118 55%
+  );
+  box-shadow:
+    0 0 0 1px rgba(255, 214, 165, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.85);
+  text-align: center;
+}
+
+.end-logo {
+  font-size: 14px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  color: rgba(248, 243, 233, 0.8);
+}
+
+.end-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.end-text {
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(248, 243, 233, 0.86);
+  margin-bottom: 24px;
+}
+
+.end-button {
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #e4bc82, #bf8d55);
+  color: #1b1510;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.9);
+}
+
+/* ---------- Admin 화면 ---------- */
+
+.admin-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: radial-gradient(circle at top left, #22232b 0, #050506 55%);
+  z-index: 40;
+}
+
+.admin-panel {
+  max-width: 960px;
+  width: 100%;
+  max-height: calc(100vh - 120px);
+  padding: 24px 24px 20px;
+  border-radius: 26px;
+  background: radial-gradient(circle at top left, #262732 0, #101018 60%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 헤더 */
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.admin-header-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.admin-header-sub {
+  font-size: 12px;
+  color: rgba(248, 243, 233, 0.7);
+  margin-top: 2px;
+}
+
+.admin-close-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 243, 233, 0.3);
+  background: transparent;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.9);
+  cursor: pointer;
+}
+
+/* 바디 레이아웃 */
+
+.admin-body {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 20px;
+  height: 100%;
+  min-height: 360px;
+}
+
+/* 왼쪽 메뉴 */
+
+.admin-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 10px;
+  border-radius: 18px;
+  background: radial-gradient(circle at top left, #323340 0, #1a1b24 60%);
+}
+
+.admin-menu-item {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  color: rgba(248, 243, 233, 0.8);
+  cursor: pointer;
+}
+
+.admin-menu-item--active {
+  background: linear-gradient(135deg, #e4bc82, #bf8d55);
+  color: #1b1510;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+}
+
+.admin-menu-divider {
+  height: 1px;
+  margin: 8px 0;
+  background: rgba(248, 243, 233, 0.12);
+}
+
+.admin-menu-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(248, 243, 233, 0.6);
+  margin: 4px 2px 0;
+}
+
+/* 오른쪽 메인 패널 */
+
+.admin-main {
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  background: radial-gradient(circle at top left, #20212a 0, #09090f 60%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  overflow-y: auto;
+}
+
+.admin-main-title {
+  font-size: 18px;
+  margin: 0 0 4px;
+}
+
+.admin-main-desc {
+  font-size: 12px;
+  color: rgba(248, 243, 233, 0.75);
+  margin: 0 0 18px;
+  line-height: 1.7;
+}
+
+/* 폼 공통 */
+
+.admin-field-group {
+  margin-bottom: 18px;
+}
+
+.admin-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: rgba(248, 243, 233, 0.86);
+}
+
+.admin-input,
+.admin-select {
+  margin-top: 3px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(248, 243, 233, 0.25);
+  background: rgba(5, 5, 8, 0.9);
+  color: #f8f3e9;
+  font-size: 12px;
+}
+
+.admin-input::placeholder {
+  color: rgba(248, 243, 233, 0.4);
+}
+
+.admin-select {
+  appearance: none;
+}
+
+/* 단계 블록 */
+
+.admin-step-block {
+  margin-bottom: 18px;
+  padding: 12px 12px 10px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.admin-step-header {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.admin-step-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+
+/* 폼 버튼 */
+
+.admin-form-actions {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.admin-secondary-btn,
+.admin-primary-btn {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.admin-secondary-btn {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(248, 243, 233, 0.85);
+}
+
+.admin-primary-btn {
+  background: linear-gradient(135deg, #e4bc82, #bf8d55);
+  color: #1b1510;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.9);
+}
+
+/* 플레이스홀더 */
+
+.admin-placeholder {
+  padding-top: 4px;
+}
+
+/* ---------- 반응형 ---------- */
+
+@media (max-width: 1200px) {
+  .customer-main,
+  .recipe-main,
+  .progress-main {
+    padding: 0 32px 32px;
+    grid-template-columns: 1.6fr 1.4fr;
   }
-  to {
-    transform: rotate(360deg);
+}
+
+@media (max-width: 900px) {
+  .customer-header {
+    padding: 20px 20px 12px;
+  }
+
+  .customer-main,
+  .recipe-main,
+  .progress-main {
+    padding: 0 20px 28px;
+    grid-template-columns: 1fr;
+  }
+
+  .selection-info,
+  .recipe-detail,
+  .progress-detail-card {
+    margin-top: 16px;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+/* 진행 단계별 사진 */
+
+.progress-step-image-wrapper {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  aspect-ratio: 16 / 9;
 }
 
-.card {
-  padding: 2em;
+.progress-step-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.read-the-docs {
-  color: #888;
+/* 삭제 버튼 공통 스타일 */
+.admin-delete-btn {
+  background: #ff4d4d;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 4px rgba(255, 0, 0, 0.25);
+}
+
+.admin-delete-btn:hover {
+  background: #ff1f1f;
+  transform: translateY(-1px);
+}
+
+/* 삭제 아이콘 크기 */
+.admin-delete-icon {
+  width: 16px;
+  height: 16px;
+}
+
+
+/* =============================== */
+/* 삭제 UI 공통 리스트 스타일 */
+/* =============================== */
+.admin-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background: #2c2f33;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 16px;
+  color: #fff;
+  border: 1px solid #3f4248;
+  transition: background 0.2s;
+}
+
+.admin-list-item:hover {
+  background: #36393f;
+}
+
+/* =============================== */
+/* 삭제 버튼 스타일 */
+/* =============================== */
+.admin-danger-btn {
+  background: #ff4d4d;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  font-size: 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-danger-btn:hover {
+  background: #e04444;
+  transform: scale(1.05);
+}
+
+.admin-danger-btn:active {
+  transform: scale(0.95);
+}
+
+/* =============================== */
+/* 삭제 화면 레이아웃 */
+/* =============================== */
+.admin-delete-section {
+  padding: 20px;
+}
+
+.admin-delete-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 20px;
 }
