@@ -18,4 +18,3 @@ class LoadcellSubscriber(Node):
     def callback(self, msg: Float32):
         global latest_weight
         latest_weight = msg.data
-        self.get_logger().info(f"[ROS] Weight received: {latest_weight}")
