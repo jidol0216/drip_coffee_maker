@@ -16,9 +16,7 @@ import recipe1Img from "./assets/recipe1.jpg";
 import recipe2Img from "./assets/recipe2.jpg";
 import recipe3Img from "./assets/recipe3.jpg";
 
-const api = axios.create({
-  baseURL: "http://localhost:8000",
-});
+const api = axios.create();
 
 // 이미지 매핑
 const beanImages: Record<string, string> = {
@@ -43,7 +41,7 @@ const recipeImages: Record<string, string> = {
 // BEANS
 // =============================
 export async function fetchBeans(): Promise<Bean[]> {
-  const res = await api.get<BeanDto[]>("/beans");
+  const res = await api.get<BeanDto[]>("/api/beans");
   return res.data.map((b) => ({
     id: b.id,
     name: b.name,
@@ -69,7 +67,7 @@ export async function createBean(bean: {
   description: string;
   recommended_recipe: string;
 }) {
-  const res = await api.post("/beans", bean);
+  const res = await api.post("/api/beans", bean);
   return res.data;
 }
 
@@ -77,7 +75,7 @@ export async function createBean(bean: {
 // RECIPES
 // =============================
 export async function fetchRecipes(): Promise<Recipe[]> {
-  const res = await api.get<RecipeDto[]>("/recipes");
+  const res = await api.get<RecipeDto[]>("/api/recipes");
     return res.data.map((r) => ({
     id: r.id,
     bean_id: r.bean_id,
@@ -101,7 +99,7 @@ export async function createRecipe(params: {
   imageKey: string;
   steps: PourStep[];
 }) {
-  const res = await api.post<RecipeDto>("/recipes", {
+  const res = await api.post<RecipeDto>("/api/recipes", {
     bean_id: params.bean_id,
     name: params.name,
     subtitle: params.subtitle,
@@ -128,18 +126,18 @@ export async function createRecipe(params: {
 
 
 export async function deleteBean(beanId: number) {
-  await api.delete(`/beans/${beanId}`);
+  await api.delete(`/api/beans/${beanId}`);
 }
 
 export async function deleteRecipe(recipeId: number) {
-  await api.delete(`/recipes/${recipeId}`);
+  await api.delete(`/api/recipes/${recipeId}`);
 }
 
 export async function startBrewing(params: {
   recipeId: number;
   beanId: number;
 }) {
-  const res = await api.post("/brew/start", {
+  const res = await api.post("/api/brew/start", {
     recipe_id: params.recipeId,
     bean_id: params.beanId,
   });
@@ -148,6 +146,6 @@ export async function startBrewing(params: {
 }
 
 export async function fetchBrewStatus(): Promise<{ status: string }> {
-  const res = await api.get<{ status: string }>("/brew/status");
+  const res = await api.get<{ status: string }>("/api/brew/status");
   return res.data;
 }

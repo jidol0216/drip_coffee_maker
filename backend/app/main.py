@@ -14,7 +14,8 @@ app = FastAPI()
 
 
 origins = [
-    "http://localhost:5173"
+    "http://localhost:5173",
+    "http://192.168.10.42:5173",
    
 ]
 
