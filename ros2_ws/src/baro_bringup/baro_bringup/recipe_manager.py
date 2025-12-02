@@ -74,9 +74,11 @@ DEFAULT_SPEED_KEY = "medium"
 
 MIN_TILT_TIME_SEC = 4.0  # 너무 짧은 시간 방지용 최소값
 
-# Tilt시 X축 보정
-X_COMP_PER_DEG = 0.9   # mm/deg (실험해서 업데이트)
-X_COMP_SIGN    = -1.0   # 방향 맞춰서 +1 또는 -1
+# Tilt시 보정
+X_COMP_PER_DEG = 1.5
+X_COMP_SIGN    = 1.0
+Z_COMP_PER_DEG = 3.0
+Z_COMP_SIGN    = 1.0
 
 
 class RecipeManager:
@@ -229,13 +231,15 @@ class RecipeManager:
 
         bloom_tilt_delta = bloom_tilt_end_deg - bloom_tilt_start_deg
         bloom_dx = X_COMP_SIGN * X_COMP_PER_DEG * bloom_tilt_delta
+        bloom_dz = Z_COMP_SIGN * Z_COMP_PER_DEG * bloom_tilt_delta
 
         self.logger.info(
             f"[BLOOMING] tilt {bloom_tilt_start_deg:.1f}→{bloom_tilt_end_deg:.1f} "
             f"(Δ={bloom_tilt_delta:.1f}) -> X 보정 dx={bloom_dx:.1f}mm"
+            f"(Δ={bloom_tilt_delta:.1f}) -> Z 보정 dx={bloom_dz:.1f}mm"
         )
 
-        shift_x_relative(bloom_dx)
+        shift_x_relative(bloom_dx, bloom_dz)
 
         self.pour_over(
             node=self.node,
@@ -251,7 +255,7 @@ class RecipeManager:
 
         time.sleep(10.0)
 
-        shift_x_relative(-bloom_dx)
+        shift_x_relative(-bloom_dx, -bloom_dz)
 
         return bloom_tilt_end_deg
 
@@ -288,15 +292,12 @@ class RecipeManager:
         # 1. 커피가루 컨테이너 픽업 -> 쏟기 -> 반납
         self.logger.info("[STEP] Grounds: pickup -> pour -> return")
         self.grounds_grip_position(self.node, returning=False)
-        self.close_gripper()
         self.grounds_pour_position(self.node)
         self.grounds_grip_position(self.node, returning=True)
-        self.open_gripper()
 
         # 2. 드립포트 픽업 -> 드리핑 위치로 이동
         self.logger.info("[STEP] Drip pot: pickup -> move to dripping position")
         self.port_grip_position(self.node, returning=False)
-        self.close_gripper()
         self.dripping_position(self.node)
 
         # 3. 블루밍 단계
@@ -320,13 +321,14 @@ class RecipeManager:
             tilt_delta = tilt_end_deg - tilt_start_deg
 
             dx = X_COMP_SIGN * X_COMP_PER_DEG * tilt_delta
+            dz = Z_COMP_SIGN * Z_COMP_PER_DEG * tilt_delta
 
             self.logger.info(
                 f"[EXTRACT {idx}] tilt {tilt_start_deg:.1f}→{tilt_end_deg:.1f} (Δ={tilt_delta:.1f})"
                 f" -> X 보정 dx={dx:.1f}mm"
             )
 
-            shift_x_relative(dx)
+            shift_x_relative(dx, dz)
 
             # 실제 드립 모션
             self.pour_over(
@@ -343,7 +345,7 @@ class RecipeManager:
             self.logger.info(f"[EXTRACT {idx}] hold at {tilt_end_deg:.1f} deg")
             time.sleep(10.0)  # 추출 사이 대기 (초) – 필요시 조정
 
-            shift_x_relative(-dx)
+            shift_x_relative(-dx, -dz)
 
             prev_tilt_end_deg = tilt_end_deg
 
@@ -354,7 +356,6 @@ class RecipeManager:
         # 5. 포트 반납 & 홈 복귀
         self.logger.info("[STEP] Drip pot: return & move home")
         self.port_grip_position(self.node, returning=True)
-        self.open_gripper()
 
         # 6. 드리퍼 내려놓기
         self.dripper_grip_position(self.node, returning=False)
