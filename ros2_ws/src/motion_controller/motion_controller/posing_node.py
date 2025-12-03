@@ -192,8 +192,8 @@ def port_grip_position(node, returning: bool = False):
 
     logger = node.get_logger()
 
-    PORT_START_POSX = posx(423.64, -99.57, 212.29, 88.36, 92.53, 177.04)
-    PORT_RETURN_POSX = posx(423.64, -19.57, 405.29, 88.36, 92.53, 177.04)
+    PORT_START_POSX = posx(426.0, -99.57, 202.29, 88.36, 92.53, 177.04)
+    PORT_RETURN_POSX = posx(426.0, -19.57, 400.29, 88.36, 92.53, 177.04)
 
     OFFSET_Y_PLUS = posx(0.0, 80.0, 0.0, 0.0, 0.0, 0.0)
     OFFSET_Y_MINUS = posx(0.0, -80.0, 0.0, 0.0, 0.0, 0.0)
@@ -346,7 +346,7 @@ def dripper_grip_position(node, returning: bool = False):
     # 상대 이동량 (상대 좌표, posx) 
     GRIP_START_POSX = posx(0.0, 30.0, 0.0, 0.0, 0.0, 0.0)
     LIFT_UP_50MM_Z = posx(0.0, 0.0, 50.0, 0.0, 0.0, 0.0)
-    MOVE_DOWN_X_Y = posx(-202.00, -222.00, 0.0, 0.0, 0.0, 0.0)
+    MOVE_DOWN_X_Y = posx(-202.00, -212.00, 0.0, 0.0, 0.0, 0.0)
     DROP_DOWN_TO_FLOOR = posx(0.0, 0.0, -160.0, 0.0, 0.0, 0.0)
 
     SERVER_SAFE_ZONE = posx(0.0, 50.0, 0.0, 0.0, 0.0, 0.0)
