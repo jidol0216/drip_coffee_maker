@@ -214,18 +214,24 @@ class RecipeManager:
             time.sleep(FLOW_DETECT_WAIT_SEC)
             raw = pouring.LATEST_WEIGHT
 
-            # 2-1) 이전 유효 값에서 너무 크게 튀었으면 스파이크로 간주하고 무시
+            # 2-1) 이전 유효 값에서 너무 크게 튀었으면
+            #      "센서 스파이크"가 아니라 "새로운 상태(컵/드리퍼가 올라감)"로 보고
+            #      baseline 자체를 리셋한다.
             diff = raw - prev_valid
             if abs(diff) > FLOW_SPIKE_THRESHOLD_G:
                 logger.warn(
-                    f"[FLOW_DETECT] spike ignored: raw={raw:.2f}g, "
-                    f"prev_valid={prev_valid:.2f}g, diff={diff:.2f}g > {FLOW_SPIKE_THRESHOLD_G}g"
+                    f"[FLOW_DETECT] large jump detected -> baseline reset: "
+                    f"raw={raw:.2f}g, prev_valid={prev_valid:.2f}g, "
+                    f"diff={diff:.2f}g > {FLOW_SPIKE_THRESHOLD_G}g"
                 )
-                # prev_valid, baseline 변화 X, over_count도 변화 X
-                # 다음 루프로 넘어가서 기울기를 조금 더 올리면서 다시 체크
+                baseline = raw
+                prev_valid = raw
+                over_count = 0
                 logger.info(
-                    f"[FLOW_DETECT] angle={moved_deg:.2f}deg (spike step, detection skipped)"
+                    f"[FLOW_DETECT] angle={moved_deg:.2f}deg, "
+                    f"new_baseline={baseline:.2f}g (flow detection restarted)"
                 )
+                # 이 스텝에서는 detection을 하지 않고 다음 스텝부터 delta 계산을 재시작
                 continue
 
             # 2-2) 스파이크가 아니면 유효 값으로 채택
