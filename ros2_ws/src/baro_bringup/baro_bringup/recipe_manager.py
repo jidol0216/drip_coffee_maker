@@ -58,15 +58,15 @@ BASE_TILT_START_DEG = 15.0
 MAX_TILT_END_DEG    = 35.0
 SPEED_PROFILE = {
     "slow": {
-        "delta_deg": 5.0,
+        "delta_deg": 9.0,
         "time_per_10ml": 2.8,
     },
     "medium": {
-        "delta_deg": 7.0,
+        "delta_deg": 10.0,
         "time_per_10ml": 2.0,
     },
     "fast": {
-        "delta_deg": 11.0,
+        "delta_deg": 13.0,
         "time_per_10ml": 1.5,
     },
 }
@@ -355,7 +355,7 @@ class RecipeManager:
         self.hold_horizontally(self.node, flow_start_deg)
 
         blooming_step = PourStep(
-            water=20,
+            water=40,
             speed="slow",
             circle_size="large",
             circle_speed="medium",
@@ -473,7 +473,7 @@ class RecipeManager:
 
             tilt_delta = tilt_end_deg - tilt_start_deg
 
-            step_adjustment = X_COMP_PER_DEG + idx
+            step_adjustment = X_COMP_PER_DEG + (idx * 0.4)
 
             dx = X_COMP_SIGN * step_adjustment * tilt_delta
             dz = Z_COMP_SIGN * Z_COMP_PER_DEG * tilt_delta
@@ -535,9 +535,9 @@ def declare_recipe_parameters(node: Node):
 
     # 기본값은 그냥 예시 레시피로 설정
     defaults = {
-        1: {"water": 60, "speed": "slow", "circle_size": "medium", "circle_speed": "slow"},
-        2: {"water": 60, "speed": "medium", "circle_size": "medium", "circle_speed": "medium"},
-        3: {"water": 60, "speed": "fast",   "circle_size": "large",  "circle_speed": "fast"},
+        1: {"water": 90, "speed": "slow", "circle_size": "medium", "circle_speed": "slow"},
+        2: {"water": 80, "speed": "medium", "circle_size": "medium", "circle_speed": "medium"},
+        3: {"water": 80, "speed": "fast",   "circle_size": "large",  "circle_speed": "fast"},
     }
 
     for i in range(1, 4):
