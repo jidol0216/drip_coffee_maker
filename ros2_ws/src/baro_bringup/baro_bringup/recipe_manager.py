@@ -75,7 +75,7 @@ DEFAULT_SPEED_KEY = "medium"
 MIN_TILT_TIME_SEC = 4.0  # 너무 짧은 시간 방지용 최소값
 
 # Tilt시 보정
-X_COMP_PER_DEG = 1.0
+X_COMP_PER_DEG = 1.3
 X_COMP_SIGN    = 1.0
 Z_COMP_PER_DEG = 3.0
 Z_COMP_SIGN    = 1.0
@@ -83,15 +83,15 @@ Z_COMP_SIGN    = 1.0
 # =============================
 # 최초 플로우(물 나오기 시작) 각도 감지용 상수
 # =============================
-FLOW_DETECT_DELTA_G = 5.0       # 기준 무게보다 이만큼 증가하면 "물이 나오기 시작"했다고 판단
+FLOW_DETECT_DELTA_G = 3.0        # 기준 무게보다 이만큼 증가하면 "물이 나오기 시작"했다고 판단
 FLOW_DETECT_STEP_DEG = 0.5       # 한 번에 기울이는 각도 (deg)
-FLOW_DETECT_MAX_DEG = 25.0       # 이 각도까지 기울였는데도 변화 없으면 실패로 간주
-FLOW_DETECT_WAIT_SEC = 0.1       # 각 스텝 후 무게 안정화 대기 시간 (sec)
-FLOW_DETECT_VEL = 5.0            # 최초 플로우 감지용 기울임 속도 (deg/s)
+FLOW_DETECT_MAX_DEG = 40.0       # 이 각도까지 기울였는데도 변화 없으면 실패로 간주
+FLOW_DETECT_WAIT_SEC = 0.05       # 각 스텝 후 무게 안정화 대기 시간 (sec)
+FLOW_DETECT_VEL = 7.0            # 최초 플로우 감지용 기울임 속도 (deg/s)
 FLOW_DETECT_ACC = 20.0           # 최초 플로우 감지용 가속도 (deg/s^2)
 
 FLOW_SPIKE_THRESHOLD_G = 50.0    # 한 번에 이 값 이상 튀면 스파이크로 보고 무시
-FLOW_DETECT_MIN_CONSEC = 5       # 역치(Δ≥FLOW_DETECT_DELTA_G) 이상이 최소 몇 번 연속이어야 플로우로 인정할지
+FLOW_DETECT_MIN_CONSEC = 3       # 역치(Δ≥FLOW_DETECT_DELTA_G) 이상이 최소 몇 번 연속이어야 플로우로 인정할지
 
 class RecipeManager:
     """
@@ -349,7 +349,7 @@ class RecipeManager:
         self.hold_horizontally(self.node, flow_start_deg)
 
         blooming_step = PourStep(
-            water=40,
+            water=20,
             speed="medium",
             circle_size="medium",
             circle_speed="medium",

@@ -192,8 +192,8 @@ def port_grip_position(node, returning: bool = False):
 
     logger = node.get_logger()
 
-    PORT_START_POSX = posx(426.0, -99.57, 202.29, 88.36, 92.53, 177.04)
-    PORT_RETURN_POSX = posx(426.0, -19.57, 400.29, 88.36, 92.53, 177.04)
+    PORT_START_POSX = posx(426.0, -99.57, 194.0, 88.36, 92.53, 177.04)
+    PORT_RETURN_POSX = posx(426.0, -19.57, 394.29, 88.36, 92.53, 177.04)
 
     OFFSET_Y_PLUS = posx(0.0, 80.0, 0.0, 0.0, 0.0, 0.0)
     OFFSET_Y_MINUS = posx(0.0, -80.0, 0.0, 0.0, 0.0, 0.0)
@@ -286,7 +286,7 @@ def dripping_position(node):
     logger = node.get_logger()
 
     OFFSET_Z_PLUS = posx(0.0, 0.0, 220.0, 0.0, 0.0, 0.0)
-    DRIPPING_POSITION = posx(566.10, 46.81, 413.46, 86.58, 93.14, 177.64)
+    DRIPPING_POSITION = posx(566.10, 52.0, 413.46, 86.58, 93.14, 177.64)
 
      # z축 220mm 들기
     logger.info("[pose] -> +Z 220mm")
@@ -344,15 +344,15 @@ def dripper_grip_position(node, returning: bool = False):
     DRIPPER_ON_FLOOR = posx(488.11, -215.47, 154.07, 86.80, 89.85, -0.46)
 
     # 상대 이동량 (상대 좌표, posx) 
-    GRIP_START_POSX = posx(0.0, 30.0, 0.0, 0.0, 0.0, 0.0)
+    GRIP_START_POSX = posx(0.0, 40.0, 0.0, 0.0, 0.0, 0.0)
     LIFT_UP_50MM_Z = posx(0.0, 0.0, 50.0, 0.0, 0.0, 0.0)
-    MOVE_DOWN_X_Y = posx(-202.00, -212.00, 0.0, 0.0, 0.0, 0.0)
+    MOVE_DOWN_X_Y = posx(-202.00, -225.00, 0.0, 0.0, 0.0, 0.0)
     DROP_DOWN_TO_FLOOR = posx(0.0, 0.0, -160.0, 0.0, 0.0, 0.0)
 
     SERVER_SAFE_ZONE = posx(0.0, 50.0, 0.0, 0.0, 0.0, 0.0)
     GRIP_START_2_POSX = posx(0.0, 40.0, 0.0, 0.0, 0.0, 0.0)
     LIFT_UP_160MM_Z = posx(0.0, 0.0, 160.0, 0.0, 0.0, 0.0)
-    MOVE_UP_X_Y = posx(202.0, 222.0, 0.0, 0.0, 0.0, 0.0)
+    MOVE_UP_X_Y = posx(202.0, 225.0, 0.0, 0.0, 0.0, 0.0)
     DROP_DOWN_TO_SURVER = posx(0.0, 0.0, -50.0, 0.0, 0.0, 0.0)
 
     MOVE_TO_SAFE_ZONE = posx(0.0, -70.0, 0.0, 0.0, 0.0, 0.0)

@@ -24,7 +24,7 @@ BASE_VEL_X = [30.0, 62.48]    # Cartesian vel (medium)
 BASE_ACC_X = [1000.0, 100.0]
 
 SPEED_SCALE = {
-    "slow":   0.7,
+    "slow":   0.8,
     "medium": 1.0,
     "fast":   1.3,
 }
@@ -247,9 +247,9 @@ MAX_TILT_ABS_DEG = 50.0
 
 EARLY_STOP_RATIO = 0.8
 
-NO_WATER_MIN_DELTA_G = 10.0
-NO_WATER_ANGLE_THRESHOLD_DEG = 20.0
-NO_WATER_MIN_TIME_SEC = 5.0
+NO_WATER_MIN_DELTA_G = 5.0
+NO_WATER_ANGLE_THRESHOLD_DEG = 30
+NO_WATER_MIN_TIME_SEC = 7.0
 
 def run_tilting_weight_based(
     node: Node,
