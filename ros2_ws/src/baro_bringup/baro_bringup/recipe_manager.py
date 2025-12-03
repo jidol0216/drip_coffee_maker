@@ -66,7 +66,7 @@ SPEED_PROFILE = {
         "time_per_10ml": 2.0,
     },
     "fast": {
-        "delta_deg": 9.0,
+        "delta_deg": 11.0,
         "time_per_10ml": 1.5,
     },
 }
@@ -75,7 +75,7 @@ DEFAULT_SPEED_KEY = "medium"
 MIN_TILT_TIME_SEC = 4.0  # 너무 짧은 시간 방지용 최소값
 
 # Tilt시 보정
-X_COMP_PER_DEG = 1.3
+X_COMP_PER_DEG = 1.0
 X_COMP_SIGN    = 1.0
 Z_COMP_PER_DEG = 3.0
 Z_COMP_SIGN    = 1.0
@@ -90,8 +90,8 @@ FLOW_DETECT_WAIT_SEC = 0.05       # 각 스텝 후 무게 안정화 대기 시�
 FLOW_DETECT_VEL = 7.0            # 최초 플로우 감지용 기울임 속도 (deg/s)
 FLOW_DETECT_ACC = 20.0           # 최초 플로우 감지용 가속도 (deg/s^2)
 
-FLOW_SPIKE_THRESHOLD_G = 50.0    # 한 번에 이 값 이상 튀면 스파이크로 보고 무시
-FLOW_DETECT_MIN_CONSEC = 3       # 역치(Δ≥FLOW_DETECT_DELTA_G) 이상이 최소 몇 번 연속이어야 플로우로 인정할지
+FLOW_SPIKE_THRESHOLD_G = 150.0    # 한 번에 이 값 이상 튀면 스파이크로 보고 무시
+FLOW_DETECT_MIN_CONSEC = 2       # 역치(Δ≥FLOW_DETECT_DELTA_G) 이상이 최소 몇 번 연속이어야 플로우로 인정할지
 
 class RecipeManager:
     """
@@ -350,8 +350,8 @@ class RecipeManager:
 
         blooming_step = PourStep(
             water=20,
-            speed="medium",
-            circle_size="medium",
+            speed="slow",
+            circle_size="large",
             circle_speed="medium",
         )
 
@@ -467,7 +467,9 @@ class RecipeManager:
 
             tilt_delta = tilt_end_deg - tilt_start_deg
 
-            dx = X_COMP_SIGN * X_COMP_PER_DEG * tilt_delta
+            step_adjustment = X_COMP_PER_DEG + idx
+
+            dx = X_COMP_SIGN * step_adjustment * tilt_delta
             dz = Z_COMP_SIGN * Z_COMP_PER_DEG * tilt_delta
 
             self.logger.info(
@@ -527,9 +529,9 @@ def declare_recipe_parameters(node: Node):
 
     # 기본값은 그냥 예시 레시피로 설정
     defaults = {
-        1: {"water": 80, "speed": "slow", "circle_size": "medium", "circle_speed": "slow"},
-        2: {"water": 80, "speed": "medium", "circle_size": "medium", "circle_speed": "medium"},
-        3: {"water": 80, "speed": "fast",   "circle_size": "large",  "circle_speed": "fast"},
+        1: {"water": 60, "speed": "slow", "circle_size": "medium", "circle_speed": "slow"},
+        2: {"water": 60, "speed": "medium", "circle_size": "medium", "circle_speed": "medium"},
+        3: {"water": 60, "speed": "fast",   "circle_size": "large",  "circle_speed": "fast"},
     }
 
     for i in range(1, 4):
