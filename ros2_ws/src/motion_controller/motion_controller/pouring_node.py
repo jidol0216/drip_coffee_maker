@@ -243,7 +243,7 @@ TILT_STEP_DEG = {
     "fast": 1.0,
 }
 
-MAX_TILT_ABS_DEG = 50.0
+MAX_TILT_ABS_DEG = 70.0
 
 EARLY_STOP_RATIO = 0.8
 

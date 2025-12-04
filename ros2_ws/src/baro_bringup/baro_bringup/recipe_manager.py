@@ -534,7 +534,7 @@ class RecipeManager:
 
             tilt_delta = tilt_end_deg - tilt_start_deg
 
-            step_adjustment = X_COMP_PER_DEG + (idx * 0.4)
+            step_adjustment = X_COMP_PER_DEG + (idx * 0.5)
 
             dx = X_COMP_SIGN * step_adjustment * tilt_delta
             dz = Z_COMP_SIGN * Z_COMP_PER_DEG * tilt_delta
@@ -596,9 +596,9 @@ def declare_recipe_parameters(node: Node):
 
     # 기본값은 그냥 예시 레시피로 설정
     defaults = {
-        1: {"water": 90, "speed": "slow", "circle_size": "medium", "circle_speed": "slow"},
-        2: {"water": 80, "speed": "medium", "circle_size": "medium", "circle_speed": "medium"},
-        3: {"water": 80, "speed": "fast",   "circle_size": "large",  "circle_speed": "fast"},
+        1: {"water": 70, "speed": "slow", "circle_size": "medium", "circle_speed": "slow"},
+        2: {"water": 60, "speed": "medium", "circle_size": "medium", "circle_speed": "medium"},
+        3: {"water": 60, "speed": "fast",   "circle_size": "large",  "circle_speed": "fast"},
     }
 
     for i in range(1, 4):
