@@ -346,13 +346,13 @@ def dripper_grip_position(node, returning: bool = False):
     # 상대 이동량 (상대 좌표, posx) 
     GRIP_START_POSX = posx(0.0, 40.0, 0.0, 0.0, 0.0, 0.0)
     LIFT_UP_50MM_Z = posx(0.0, 0.0, 50.0, 0.0, 0.0, 0.0)
-    MOVE_DOWN_X_Y = posx(-202.00, -230.00, 0.0, 0.0, 0.0, 0.0)
+    MOVE_DOWN_X_Y = posx(-192.00, -230.00, 0.0, 0.0, 0.0, 0.0)
     DROP_DOWN_TO_FLOOR = posx(0.0, 0.0, -160.0, 0.0, 0.0, 0.0)
 
     SERVER_SAFE_ZONE = posx(0.0, 50.0, 0.0, 0.0, 0.0, 0.0)
     GRIP_START_2_POSX = posx(0.0, 40.0, 0.0, 0.0, 0.0, 0.0)
     LIFT_UP_160MM_Z = posx(0.0, 0.0, 160.0, 0.0, 0.0, 0.0)
-    MOVE_UP_X_Y = posx(202.0, 220.0, 0.0, 0.0, 0.0, 0.0)
+    MOVE_UP_X_Y = posx(210.0, 220.0, 0.0, 0.0, 0.0, 0.0)
     DROP_DOWN_TO_SURVER = posx(0.0, 0.0, -50.0, 0.0, 0.0, 0.0)
 
     MOVE_TO_SAFE_ZONE = posx(0.0, -70.0, 0.0, 0.0, 0.0, 0.0)

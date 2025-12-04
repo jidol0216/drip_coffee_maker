@@ -176,18 +176,80 @@ class RecipeManager:
             DR_MV_MOD_REL,
             DR_MV_RA_DUPLICATE,
         )
+        import rclpy
 
         logger = self.logger
 
-        # 로드셀 구독 보장
+        # 0) 로드셀 구독 보장
         pouring.ensure_weight_subscription(self.node)
 
-        baseline = pouring.LATEST_WEIGHT
+        # ----------------------------------------
+        # 1) baseline 안정화 구간 (이 부분을 단순 + 안정적으로 다시 작성)
+        #
+        #   - TOTAL_TIMEOUT 동안 계속 spin_once를 돌리며 새 weight를 받고
+        #   - "마지막으로 크게 변한 시점"으로부터 STABLE_WINDOW 동안
+        #     변화가 거의 없으면 그때 값을 baseline으로 사용
+        # ----------------------------------------
+        BASELINE_TOTAL_TIMEOUT = 5.0      # 전체 최대 대기 시간
+        STABLE_WINDOW_SEC      = 1.0      # 최근 STABLE_WINDOW 동안 변화 거의 없으면 OK
+        BASELINE_EPSILON_G     = 0.5      # ±0.5g 이내면 "변화 거의 없음"으로 간주
+
+        start_t = time.time()
+        last_change_t = start_t
+
+        # 첫 값 (드리퍼/컵이 올라가기 전일 수도 있고, 후일 수도 있음)
+        # 어차피 변화가 크게 생기면 last_change_t가 갱신됨.
+        rclpy.spin_once(self.node, timeout_sec=0.1)
+        last_w = pouring.LATEST_WEIGHT
+        samples = [last_w]
+
+        logger.info(
+            "[FLOW_DETECT] baseline stabilization start | "
+            f"total_timeout={BASELINE_TOTAL_TIMEOUT}s, "
+            f"stable_window={STABLE_WINDOW_SEC}s, eps={BASELINE_EPSILON_G}g"
+        )
+
+        while time.time() - start_t < BASELINE_TOTAL_TIMEOUT:
+            # 새 메시지 기다리기
+            rclpy.spin_once(self.node, timeout_sec=0.2)
+            w = pouring.LATEST_WEIGHT
+            diff = abs(w - last_w)
+
+            if diff > BASELINE_EPSILON_G:
+                # 무게가 의미 있게 바뀌었다 → 새로운 상태라고 보고
+                # 여기부터 다시 "안정"을 기다린다.
+                last_change_t = time.time()
+                samples = [w]
+            else:
+                # 거의 안 바뀌면 안정 구간 후보로 누적
+                samples.append(w)
+
+            last_w = w
+
+            # 최근 last_change_t 이후로 STABLE_WINDOW 이상 지났으면
+            # "이 상태에서 충분히 안정되었다"라고 보고 종료
+            if time.time() - last_change_t >= STABLE_WINDOW_SEC and len(samples) >= 1:
+                break
+
+        # baseline = 최근 안정 구간의 평균
+        if samples:
+            baseline = sum(samples) / len(samples)
+        else:
+            baseline = last_w
+
         prev_valid = baseline
         over_count = 0  # Δ ≥ FLOW_DETECT_DELTA_G 상태가 연속으로 몇 번 나왔는지
 
         logger.info(
-            f"[FLOW_DETECT] start | baseline_weight={baseline:.2f}g, "
+            f"[FLOW_DETECT] baseline fixed at {baseline:.2f}g "
+            f"(samples={len(samples)})"
+        )
+
+        # ----------------------------------------
+        # 2) 실제 플로우 각도 탐색
+        # ----------------------------------------
+        logger.info(
+            f"[FLOW_DETECT] start tilt search | baseline_weight={baseline:.2f}g, "
             f"step_deg={FLOW_DETECT_STEP_DEG}, max_deg={FLOW_DETECT_MAX_DEG}, "
             f"spike_thr={FLOW_SPIKE_THRESHOLD_G}g, min_consec={FLOW_DETECT_MIN_CONSEC}"
         )
@@ -195,7 +257,7 @@ class RecipeManager:
         moved_deg = 0.0
 
         while moved_deg < FLOW_DETECT_MAX_DEG:
-            # 1) J6를 살살 기울이기 (상대)
+            # 2-1) J6를 살살 기울이기 (상대)
             step = FLOW_DETECT_STEP_DEG
             TILT_STEP = [0.0, 0.0, 0.0, 0.0, 0.0, step]
 
@@ -210,13 +272,15 @@ class RecipeManager:
 
             moved_deg += step
 
-            # 2) 약간 기다리면서 무게 확인
-            time.sleep(FLOW_DETECT_WAIT_SEC)
+            # 2-2) 약간 기다리면서 무게 확인 (기다리는 동안에도 콜백 계속 돌려줌)
+            t_wait_start = time.time()
+            while time.time() - t_wait_start < FLOW_DETECT_WAIT_SEC:
+                rclpy.spin_once(self.node, timeout_sec=0.0)
+                time.sleep(0.01)
+
             raw = pouring.LATEST_WEIGHT
 
-            # 2-1) 이전 유효 값에서 너무 크게 튀었으면
-            #      "센서 스파이크"가 아니라 "새로운 상태(컵/드리퍼가 올라감)"로 보고
-            #      baseline 자체를 리셋한다.
+            # (선택) 너무 큰 점프는 "상태 전환"으로 보고 baseline 리셋
             diff = raw - prev_valid
             if abs(diff) > FLOW_SPIKE_THRESHOLD_G:
                 logger.warn(
@@ -231,10 +295,8 @@ class RecipeManager:
                     f"[FLOW_DETECT] angle={moved_deg:.2f}deg, "
                     f"new_baseline={baseline:.2f}g (flow detection restarted)"
                 )
-                # 이 스텝에서는 detection을 하지 않고 다음 스텝부터 delta 계산을 재시작
                 continue
 
-            # 2-2) 스파이크가 아니면 유효 값으로 채택
             current = raw
             prev_valid = current
             delta = current - baseline
@@ -254,7 +316,6 @@ class RecipeManager:
                     f"({over_count}/{FLOW_DETECT_MIN_CONSEC})"
                 )
             else:
-                # 기준 이하로 떨어지면 연속 카운트 리셋
                 if over_count > 0:
                     logger.info(
                         f"[FLOW_DETECT] delta back below threshold, "
