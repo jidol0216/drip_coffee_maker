@@ -97,22 +97,5 @@ def start_recipe_brew(steps: List[PourStep]) -> int:
 
     return proc.pid
 
-def start_status_listener():
-    global _started
-    if _started:
-        return
-
-    def _spin():
-        rclpy.init()
-        node = BrewStatusNode()
-        rclpy.spin(node)
-        node.destroy_node()
-        rclpy.shutdown()
-
-    t = threading.Thread(target=_spin, daemon=True)
-    t.start()
-    _started = True
-
-
 def get_last_status() -> Optional[str]:
     return _last_status

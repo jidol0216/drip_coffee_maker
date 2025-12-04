@@ -5,6 +5,9 @@ from sqlalchemy.orm import Session
 import json
 
 from .database import Base, engine, get_db
+from . import models, schemas, ros_bridge
+from app.ros.ros_runner import start_ros_system
+import app.ros.ros_interface as ros_if
 from . import models, schemas
 from . import ros_bridge
 
@@ -33,7 +36,6 @@ app.add_middleware(
 def get_beans(db: Session = Depends(get_db)):
     beans = db.query(models.Bean).all()
     return beans
-
 
 @app.post("/beans", response_model=schemas.BeanRead)
 def create_bean(bean: schemas.BeanCreate, db: Session = Depends(get_db)):
@@ -185,8 +187,7 @@ def start_brew(
 @app.on_event("startup")
 def startup_event():
     # 백엔드 시작할 때 상태 리스너도 같이 시작
-    ros_bridge.start_status_listener()
-
+    start_ros_system()
 
 @app.get("/brew/status")
 def brew_status():
@@ -194,3 +195,7 @@ def brew_status():
     if status is None:
         return {"status": "idle"}
     return {"status": status}
+
+@app.get("/weight")
+def get_weight():
+    return {"latest_weight": ros_if.latest_weight}

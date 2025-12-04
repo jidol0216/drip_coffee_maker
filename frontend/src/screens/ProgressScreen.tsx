@@ -8,7 +8,7 @@ import stepBloomingImg from "../assets/step_blooming.jpg";
 import step1stImg from "../assets/step_1st.jpg";
 import step2ndImg from "../assets/step_2nd.jpg";
 import step3rdImg from "../assets/step_3rd.jpg";
-import { fetchBrewStatus } from "../api";
+import { fetchBrewStatus, fetchCurrentWeight } from "../api";
 
 type Props = {
   bean: Bean | null;
@@ -24,7 +24,7 @@ type BrewStep = {
   imageUrl?: string;
 };
 
-const DUMMY_STEPS: BrewStep[] = [
+const STEPS: BrewStep[] = [
   {
     key: "READY",
     label: "준비",
@@ -97,16 +97,16 @@ const ProgressScreen: React.FC<Props> = ({
 
   // 진행률 / 무게
   const [progressPercent, setProgressPercent] = useState(0);
-  const [currentWeight, setCurrentWeight] = useState(0);
-  const targetWeight = 180;
+  const [currentWeight, setCurrentWeight] = useState<number | null>(null);
+  // const targetWeight = 180;
 
   // 현재 step index
   const currentIndex = (() => {
-    const idx = DUMMY_STEPS.findIndex((s) => s.key === currentStepKey);
+    const idx = STEPS.findIndex((s) => s.key === currentStepKey);
     return idx === -1 ? 0 : idx;
   })();
 
-  const currentStep = DUMMY_STEPS[currentIndex];
+  const currentStep = STEPS[currentIndex];
 
   // ========================================
   // 백엔드 /brew/status 폴링 → currentStepKey 업데이트
@@ -125,6 +125,36 @@ const ProgressScreen: React.FC<Props> = ({
     return () => clearInterval(interval);
   }, []);
 
+// ========================================
+// 현재 무게 센서 값 폴링 (/api/weight)
+// ========================================
+useEffect(() => {
+  let isMounted = true;
+
+  const pollWeight = async () => {
+    try {
+      const w = await fetchCurrentWeight();
+      console.log("weight from api:", w);
+      if (!isMounted) return;
+      if (typeof w === "number") {
+        setCurrentWeight(w);
+      }
+    } catch (e) {
+      console.error("현재 무게 조회 실패", e);
+    }
+  };
+
+  // 처음 한 번 호출
+  pollWeight();
+  // 200ms마다 한 번씩 (5Hz 정도, 토픽 20Hz보다 약간 느리게)
+  const id = setInterval(pollWeight, 200);
+
+  return () => {
+    isMounted = false;
+    clearInterval(id);
+  };
+}, []);
+
   // ========================================
   // STEP에 따라 진행률 계산 (간단 매핑)
   // ========================================
@@ -142,10 +172,6 @@ const ProgressScreen: React.FC<Props> = ({
 
     const p = progressByStep[currentStepKey] ?? 0;
     setProgressPercent(p);
-
-    // 무게는 일단 진행률에 비례해서 간단히 계산 (나중에 실제 무게 센서 연동하면 교체)
-    const w = Math.round((targetWeight * p) / 100);
-    setCurrentWeight(w);
   }, [currentStepKey]);
 
   // ========================================
@@ -175,7 +201,7 @@ const ProgressScreen: React.FC<Props> = ({
           </p>
 
           <div className="progress-step-list">
-            {DUMMY_STEPS.map((step, idx) => {
+            {STEPS.map((step, idx) => {
               const isDone = idx < currentIndex;
               const isCurrent = idx === currentIndex;
               return (
@@ -239,15 +265,9 @@ const ProgressScreen: React.FC<Props> = ({
 
           <div className="progress-weight-row">
             <div className="progress-weight-block">
-              <div className="progress-weight-label">현재 무게 (추정)</div>
+              <div className="progress-weight-label">현재 무게</div>
               <div className="progress-weight-value">
-                {Math.round(currentWeight)} g
-              </div>
-            </div>
-            <div className="progress-weight-block">
-              <div className="progress-weight-label">목표 무게</div>
-              <div className="progress-weight-value">
-                {targetWeight} g
+                {currentWeight !== null ? `${currentWeight.toFixed(1)} g` : "--.- g"}
               </div>
             </div>
           </div>
@@ -259,8 +279,7 @@ const ProgressScreen: React.FC<Props> = ({
           </div>
 
           <div className="progress-hint">
-            무게/시간은 현재 단순 추정치이며, 향후 무게 센서 및 타이머 데이터와 연동해
-            더욱 정확한 정보로 확장할 수 있습니다.
+            무게는 로드셀 센서를 통해 실시간으로 측정되고 있습니다.
           </div>
         </section>
       </main>

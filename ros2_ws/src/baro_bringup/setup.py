@@ -25,6 +25,7 @@ setup(
     entry_points={
         'console_scripts': [
             'recipe_manager = baro_bringup.recipe_manager:main',
+            'loadcell_node = baro_bringup.loadcell_node:main',
         ],
     },
 )
